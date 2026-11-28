@@ -8,7 +8,7 @@
 
 <div @ref="_root" class="@RootClass" role="region" aria-label="@(Title ?? Texts.AudioPlayer)" tabindex="@(Keyboard ? 0 : -1)"
      data-slot="audio-player" data-compact="@(Compact ? "true" : null)" data-locked="@(IsLocked ? "true" : null)" @attributes="AdditionalAttributes">
-    <audio @ref="_media" src="@Src" preload="@Preload.ToString().ToLowerInvariant()" muted="@Muted" loop="@(Loop && !IsRestricted)" class="hidden" data-slot="audio-element"></audio>
+    <audio @ref="_media" src="@FilePreviewService.SafeUrl(Src)" preload="@Preload.ToString().ToLowerInvariant()" muted="@Muted" loop="@(Loop && !IsRestricted)" class="hidden" data-slot="audio-element"></audio>
 
     @if (IsLocked)
     {
@@ -106,12 +106,16 @@
 
             @if (!IsHidden(MediaPlayerControl.Download) && (Download || !string.IsNullOrEmpty(DownloadUrl)))
             {
-                <a href="@(DownloadUrl ?? Src)" download="@DownloadName(DownloadFileName, DownloadUrl ?? Src)"
-                   class="inline-flex @(Compact ? "size-6" : "size-7") items-center justify-center rounded-full text-(--klyroo-text-muted) hover:bg-(--klyroo-bg-muted) hover:text-(--klyroo-text)"
-                   aria-label="@Texts.Download" data-slot="media-download"
-                   @onclick="OnDownloadClickAsync">
-                    @RenderIcon("download", "size-4")
-                </a>
+                var safeDownload = FilePreviewService.SafeUrl(DownloadUrl ?? Src);
+                @if (!string.IsNullOrEmpty(safeDownload))
+                {
+                    <a href="@safeDownload" download="@DownloadName(DownloadFileName, safeDownload)" rel="noopener noreferrer"
+                       class="inline-flex @(Compact ? "size-6" : "size-7") items-center justify-center rounded-full text-(--klyroo-text-muted) hover:bg-(--klyroo-bg-muted) hover:text-(--klyroo-text)"
+                       aria-label="@Texts.Download" data-slot="media-download"
+                       @onclick="OnDownloadClickAsync">
+                        @RenderIcon("download", "size-4")
+                    </a>
+                }
             }
         </div>
     }

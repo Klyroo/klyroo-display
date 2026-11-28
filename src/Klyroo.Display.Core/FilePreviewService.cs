@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Klyroo.Display;
 
@@ -25,7 +26,7 @@ public sealed record ParsedCsvPreview(
 /// The service does not depend on Blazor, so its state and helpers can be used and tested without a renderer. It is not thread safe:
 /// call it from the thread that owns the UI.
 /// </remarks>
-public sealed class FilePreviewService
+public sealed partial class FilePreviewService
 {
     /// <summary>Creates a service with no open preview.</summary>
     public FilePreviewService()
@@ -504,5 +505,87 @@ public sealed class FilePreviewService
             }
         }
         return best;
+    }
+
+    [GeneratedRegex(@"^\s*(?:auto|\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)?)\s*$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex AspectRatioPattern();
+
+    /// <summary>
+    /// Validates a URL before rendering it into <c>href</c>, <c>src</c>, <c>poster</c> or an <c>iframe</c>.
+    /// Allows relative URLs, <c>http:</c>, <c>https:</c>, <c>blob:</c>, optionally <c>mailto:</c> (for links), and safe
+    /// non-HTML <c>data:</c> media URIs. Rejects control characters and executable schemes such as <c>javascript:</c>,
+    /// <c>vbscript:</c>, and <c>data:text/html</c>.
+    /// </summary>
+    /// <param name="url">The candidate URL.</param>
+    /// <param name="allowDataMedia">Allow safe media <c>data:</c> URIs (<c>image/*</c> except SVG, <c>audio/*</c>, <c>video/*</c>, <c>application/pdf</c>, <c>text/vtt</c>).</param>
+    /// <param name="allowDataSvgImage">Allow <c>data:image/svg+xml</c> URIs (safe only in <c>&lt;img&gt;</c>, never in <c>&lt;iframe&gt;</c> or <c>&lt;a&gt;</c>).</param>
+    /// <param name="allowMailto">Allow <c>mailto:</c> links.</param>
+    /// <returns>The trimmed URL when allowed, or <see langword="null"/> when unsafe or empty.</returns>
+    public static string? SafeUrl(string? url, bool allowDataMedia = true, bool allowDataSvgImage = false, bool allowMailto = false)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return null;
+        var trimmed = url.Trim();
+        for (var i = 0; i < trimmed.Length; i++)
+        {
+            var ch = trimmed[i];
+            if (ch < 0x20 || ch == 0x7F) return null;
+        }
+
+        // Extract any URI scheme before '/', '?', '#', or '\\', ignoring ASCII whitespace inside the scheme prefix.
+        var colonIndex = -1;
+        for (var i = 0; i < trimmed.Length; i++)
+        {
+            var ch = trimmed[i];
+            if (ch == ':') { colonIndex = i; break; }
+            if (ch is '/' or '?' or '#' or '\\') break;
+        }
+
+        if (colonIndex < 0) return trimmed; // Relative URL or fragment.
+
+        var scheme = trimmed[..colonIndex];
+        if (scheme.Equals("http", StringComparison.OrdinalIgnoreCase)
+            || scheme.Equals("https", StringComparison.OrdinalIgnoreCase)
+            || scheme.Equals("blob", StringComparison.OrdinalIgnoreCase))
+        {
+            return trimmed;
+        }
+
+        if (allowMailto && scheme.Equals("mailto", StringComparison.OrdinalIgnoreCase))
+        {
+            return trimmed;
+        }
+
+        if (allowDataMedia && scheme.Equals("data", StringComparison.OrdinalIgnoreCase))
+        {
+            var payload = trimmed.AsSpan(colonIndex + 1).TrimStart();
+            if (payload.StartsWith("image/png", StringComparison.OrdinalIgnoreCase)
+                || payload.StartsWith("image/jpeg", StringComparison.OrdinalIgnoreCase)
+                || payload.StartsWith("image/jpg", StringComparison.OrdinalIgnoreCase)
+                || payload.StartsWith("image/gif", StringComparison.OrdinalIgnoreCase)
+                || payload.StartsWith("image/webp", StringComparison.OrdinalIgnoreCase)
+                || payload.StartsWith("image/avif", StringComparison.OrdinalIgnoreCase)
+                || payload.StartsWith("image/bmp", StringComparison.OrdinalIgnoreCase)
+                || payload.StartsWith("image/x-icon", StringComparison.OrdinalIgnoreCase)
+                || payload.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)
+                || payload.StartsWith("video/", StringComparison.OrdinalIgnoreCase)
+                || payload.StartsWith("application/pdf", StringComparison.OrdinalIgnoreCase)
+                || payload.StartsWith("text/vtt", StringComparison.OrdinalIgnoreCase))
+            {
+                return trimmed;
+            }
+            if (allowDataSvgImage && payload.StartsWith("image/svg+xml", StringComparison.OrdinalIgnoreCase))
+            {
+                return trimmed;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Validates a CSS <c>aspect-ratio</c> value (for example <c>"16 / 9"</c>, <c>"1"</c> or <c>"auto"</c>) to prevent CSS injection.</summary>
+    public static string SafeAspectRatio(string? aspectRatio, string fallback = "16 / 9")
+    {
+        if (string.IsNullOrWhiteSpace(aspectRatio)) return fallback;
+        return AspectRatioPattern().IsMatch(aspectRatio) ? aspectRatio.Trim() : fallback;
     }
 }

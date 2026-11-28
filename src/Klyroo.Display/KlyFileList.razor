@@ -38,7 +38,10 @@
                         }
                     </span>
                     <div class="@_slots["body"]">
-                        <a href="@file.Src" class="@_slots["name"]" data-slot="file-name" @onclick="@(() => Open(item))" @onclick:preventDefault="@CanPreview()">@name</a>
+                        @{
+                            var safeHref = FilePreviewService.SafeUrl(file.Src);
+                        }
+                        <a href="@safeHref" rel="noopener noreferrer" class="@_slots["name"]" data-slot="file-name" @onclick="@(() => Open(item))" @onclick:preventDefault="@CanPreview()">@name</a>
                         @if (detail is not null)
                         {
                             <span class="@_slots["description"]" data-slot="file-description">@detail</span>

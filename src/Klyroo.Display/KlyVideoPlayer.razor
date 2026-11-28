@@ -7,9 +7,9 @@
 @inject IJSRuntime JS
 
 <div @ref="_root" class="@RootClass" role="region" aria-label="@(Title ?? Texts.VideoPlayer)" tabindex="@(Keyboard ? 0 : -1)"
-     style="@($"aspect-ratio:{AspectRatio}")"
+     style="@($"aspect-ratio:{FilePreviewService.SafeAspectRatio(AspectRatio)}")"
      data-slot="video-player" data-compact="@(Compact ? "true" : null)" data-locked="@(IsLocked ? "true" : null)" @attributes="AdditionalAttributes">
-    <video @ref="_media" src="@Src" poster="@Poster" preload="@Preload.ToString().ToLowerInvariant()" muted="@Muted" playsinline="@PlaysInline"
+    <video @ref="_media" src="@FilePreviewService.SafeUrl(Src)" poster="@FilePreviewService.SafeUrl(Poster, allowDataSvgImage: true)" preload="@Preload.ToString().ToLowerInvariant()" muted="@Muted" playsinline="@PlaysInline"
            loop="@(Loop && !IsRestricted)"
            disablepictureinpicture="@(!Seekable)"
            class="h-full w-full object-contain"
@@ -19,7 +19,11 @@
         {
             @foreach (var track in Tracks)
             {
-                <track src="@track.Src" srclang="@track.SrcLang" label="@track.Label" kind="@track.Kind.ToString().ToLowerInvariant()" default="@track.Default" />
+                var safeTrackSrc = FilePreviewService.SafeUrl(track.Src);
+                @if (!string.IsNullOrEmpty(safeTrackSrc))
+                {
+                    <track src="@safeTrackSrc" srclang="@track.SrcLang" label="@track.Label" kind="@track.Kind.ToString().ToLowerInvariant()" default="@track.Default" />
+                }
             }
         }
     </video>
@@ -186,12 +190,16 @@
 
             @if (!IsHidden(MediaPlayerControl.Download) && (Download || !string.IsNullOrEmpty(DownloadUrl)))
             {
-                <a href="@(DownloadUrl ?? Src)" download="@KlyAudioPlayer.DownloadName(DownloadFileName, DownloadUrl ?? Src)"
-                   class="inline-flex @(Compact ? "size-6" : "size-7") items-center justify-center rounded-full text-white/90 hover:bg-white/15"
-                   aria-label="@Texts.Download" data-slot="media-download"
-                   @onclick="OnDownloadClickAsync">
-                    @RenderIcon("download", "size-4")
-                </a>
+                var safeDownload = FilePreviewService.SafeUrl(DownloadUrl ?? Src);
+                @if (!string.IsNullOrEmpty(safeDownload))
+                {
+                    <a href="@safeDownload" download="@KlyAudioPlayer.DownloadName(DownloadFileName, safeDownload)" rel="noopener noreferrer"
+                       class="inline-flex @(Compact ? "size-6" : "size-7") items-center justify-center rounded-full text-white/90 hover:bg-white/15"
+                       aria-label="@Texts.Download" data-slot="media-download"
+                       @onclick="OnDownloadClickAsync">
+                        @RenderIcon("download", "size-4")
+                    </a>
+                }
             }
         }
     </div>

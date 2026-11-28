@@ -152,4 +152,41 @@ public sealed class FilePreviewProviderTests : BunitContext
         Assert.Equal("Fermer", provider.Find("[data-slot=file-preview-close]").GetAttribute("aria-label"));
         Assert.Equal("1 ligne(s)", provider.Find("[data-slot=text-line-count]").TextContent);
     }
+
+    [Theory]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("JAVASCRIPT:alert(1)")]
+    [InlineData("java\tscript:alert(1)")]
+    [InlineData("vbscript:msgbox(1)")]
+    [InlineData("data:text/html,<script>alert(1)</script>")]
+    [InlineData("data:image/svg+xml,<svg onload=alert(1)>")]
+    public void Unsafe_urls_are_rejected_from_preview_and_actions(string unsafeUrl)
+    {
+        Assert.Null(FilePreviewService.SafeUrl(unsafeUrl));
+
+        var (provider, service) = RenderProvider();
+        service.Open(new FilePreviewFile
+        {
+            Src = unsafeUrl,
+            Kind = FilePreviewKind.Pdf,
+            Name = "hostile.pdf",
+            Actions = [new FilePreviewAction { Label = "Run", Href = unsafeUrl }],
+        });
+        provider.Render();
+
+        Assert.Empty(provider.FindAll("iframe"));
+        Assert.NotEmpty(provider.FindAll("[data-slot=renderer-pdf-blocked]"));
+        Assert.Empty(provider.FindAll("[data-slot=file-preview-download]"));
+        var action = provider.Find("[data-slot=file-preview-custom-action]");
+        Assert.Equal("BUTTON", action.TagName);
+    }
+
+    [Fact]
+    public void Safe_aspect_ratio_rejects_css_injection()
+    {
+        Assert.Equal("16 / 9", FilePreviewService.SafeAspectRatio("16 / 9"));
+        Assert.Equal("4/3", FilePreviewService.SafeAspectRatio(" 4/3 "));
+        Assert.Equal("auto", FilePreviewService.SafeAspectRatio("auto"));
+        Assert.Equal("16 / 9", FilePreviewService.SafeAspectRatio("16/9; background:url(javascript:alert(1))"));
+    }
 }
