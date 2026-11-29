@@ -58,6 +58,12 @@ All notable changes to this project are documented in this file. The format is b
 - `KlyVideoPlayer` has `CompletePlayAsync`, like `KlyAudioPlayer`.
 - Because the players now import `_content/Klyroo.Display/klyroo-display-media.js`, a bUnit test that renders one in strict JS interop mode needs `JSInterop.SetupModule("./_content/Klyroo.Display/klyroo-display-media.js").Mode = JSRuntimeMode.Loose;`.
 
+## [0.1.0-preview.2]
+
+### Changed
+
+- Dedicated 256x256 NuGet package icon (`#ec4899` Klyroo.Display pink accent) and `.NET 10` + `.NET 11` multi-targeting (`net10.0;net11.0`).
+
 ## [0.1.0-preview.1] - 2026-11-24
 
 ### Added
