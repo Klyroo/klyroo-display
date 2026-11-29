@@ -40,7 +40,7 @@ public abstract class KlyMediaPlayerBase : Border
     /// <summary>Identifies <see cref="Rate"/>.</summary>
     public static readonly BindableProperty RateProperty = BindableProperty.Create(nameof(Rate), typeof(double), typeof(KlyMediaPlayerBase), 1d, BindingMode.TwoWay, propertyChanged: (b, _, n) => ((KlyMediaPlayerBase)b).OnRateChanged((double)n));
     /// <summary>Identifies <see cref="Rates"/>.</summary>
-    public static readonly BindableProperty RatesProperty = BindableProperty.Create(nameof(Rates), typeof(IReadOnlyList<double>), typeof(KlyMediaPlayerBase), (IReadOnlyList<double>)[0.5, 0.75, 1, 1.25, 1.5, 2], propertyChanged: Changed);
+    public static readonly BindableProperty RatesProperty = BindableProperty.Create(nameof(Rates), typeof(IReadOnlyList<double>), typeof(KlyMediaPlayerBase), (double[])[0.5, 0.75, 1, 1.25, 1.5, 2], propertyChanged: Changed);
     /// <summary>Identifies <see cref="Volume"/>.</summary>
     public static readonly BindableProperty VolumeProperty = BindableProperty.Create(nameof(Volume), typeof(double), typeof(KlyMediaPlayerBase), 1d, BindingMode.TwoWay,
         coerceValue: (_, v) => double.IsNaN((double)v) ? 1d : Math.Clamp((double)v, 0, 1), propertyChanged: (b, _, n) => ((KlyMediaPlayerBase)b).OnVolumeChanged((double)n));
