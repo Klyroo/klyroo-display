@@ -548,7 +548,13 @@ public sealed partial class FilePreviewService
             if (ch is '/' or '?' or '#' or '\\') break;
         }
 
-        if (colonIndex < 0) return trimmed; // Relative URL or fragment.
+        if (colonIndex < 0)
+        {
+            // Refuse protocol-relative URLs ("//evil.example/...", "\\evil.example", "/\\evil.example").
+            if (trimmed.Length >= 2 && (trimmed[0] is '/' or '\\') && (trimmed[1] is '/' or '\\'))
+                return null;
+            return trimmed; // Relative URL or fragment.
+        }
 
         var scheme = trimmed[..colonIndex];
         if (scheme.Equals("http", StringComparison.OrdinalIgnoreCase)
