@@ -1,6 +1,6 @@
 # Klyroo.Display.Core
 
-The UI-free half of [Klyroo.Display](https://github.com/klyroo/klyroo-display): a syntax highlighter, file kind detection, a CSV and TSV parser, file size formatting, and the state and models behind the file preview. It has no dependencies, targets .NET 10, and is marked `IsAotCompatible` and `IsTrimmable`, so it runs in APIs, workers, console tools and NativeAOT apps. For the Blazor components, install `Klyroo.Display`, which includes this package.
+The UI-free half of [Klyroo.Display](https://github.com/klyroo/klyroo-display): a syntax highlighter, file kind detection, a CSV and TSV parser, file size formatting, and the state and models behind the file preview. It has no dependencies, targets .NET 11, and is marked `IsAotCompatible` and `IsTrimmable`, so it runs in APIs, workers, console tools and NativeAOT apps. For the Blazor components, install `Klyroo.Display`, which includes this package.
 
 ## Install
 

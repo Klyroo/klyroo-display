@@ -31,15 +31,15 @@ For native .NET MAUI apps without a `BlazorWebView`, the repository also include
 
 To use the library in an app:
 
-- **The .NET 10 SDK**, and an app that targets `net10.0`. The packages are prereleases, so every `dotnet add package` command needs `--prerelease`.
-- **`Klyroo.Display.Core`** alone (code highlighting, file kinds, CSV parsing, sizes) runs in any .NET 10 app.
+- **The .NET 11 SDK**, and an app that targets `net11.0`. The packages are prereleases, so every `dotnet add package` command needs `--prerelease`.
+- **`Klyroo.Display.Core`** alone (code highlighting, file kinds, CSV parsing, sizes) runs in any .NET 11 app.
 - **A Blazor app** for `Klyroo.Display`: a Blazor Web App or a .NET MAUI Blazor Hybrid app. The code, secret and file list blocks render in static server rendering; the media players, copy buttons, the Reveal toggle, Show more and the file preview need an interactive render mode. In a WebAssembly or Auto app, register the services in the server project and in the `.Client` project.
 - **Klyroo.UI set up in the app.** `Klyroo.Display` brings the Klyroo.UI package, and `AddKlyrooDisplay()` registers its services, but the layout still needs the Klyroo.UI stylesheets in `<head>` and `<KlyApp>` around the body, as described in the [Klyroo.UI installation](https://github.com/klyroo/klyroo-ui#installation).
 - **`<KlyFilePreviewProvider>` in the layout** to open file previews, and a secure context (HTTPS or `localhost`) for the copy buttons, which use the clipboard API.
 - **A browser with the native popover API**, which Klyroo.UI uses: Chrome and Edge 114, Safari 17 or Firefox 125, or later. In a .NET MAUI app, that means iOS or Mac Catalyst 17, or an Android System WebView 114 or later.
 - **Network access on the first build** only if your app self-hosts web fonts (`KlyrooFont`), uses icons outside the built-in set, or compiles Tailwind (`KlyrooTailwind`): the build downloads them once and caches them under `obj/klyroo`. Node.js is not needed.
 
-To build this repository you need the .NET 10 SDK (a newer SDK works too, see `global.json`) and a clone of `klyroo-ui` in the same parent folder: some projects reference it by relative path (`../klyroo-ui/...`). See [Contributing](https://github.com/klyroo/klyroo-display/blob/main/CONTRIBUTING.md).
+To build this repository you need the .NET 11 SDK (a newer SDK works too, see `global.json`) and a clone of `klyroo-ui` in the same parent folder: some projects reference it by relative path (`../klyroo-ui/...`). See [Contributing](https://github.com/klyroo/klyroo-display/blob/main/CONTRIBUTING.md).
 
 ## Installation
 
@@ -130,8 +130,8 @@ To preview files, add `<KlyFilePreviewProvider />` once to an interactive layout
 
 ## Compatibility
 
-- .NET 10 SDK.
-- `Klyroo.Display.Core` runs anywhere .NET 10 runs and is marked `IsAotCompatible` and `IsTrimmable`.
+- .NET 11 SDK.
+- `Klyroo.Display.Core` runs anywhere .NET 11 runs and is marked `IsAotCompatible` and `IsTrimmable`.
 - `Klyroo.Display` renders in Interactive Server, WebAssembly, Auto and static server rendering. Copy buttons, the Reveal toggle, Show more, the player controls and the file preview overlay need an interactive render mode.
 - `Klyroo.Display` declares `browser`, `ios`, `android`, `maccatalyst` and `windows` as supported platforms for .NET MAUI Blazor Hybrid. It is marked `IsTrimmable` but not `IsAotCompatible`.
 - `Klyroo.Display` depends on `Klyroo.UI` for theming and the base components.

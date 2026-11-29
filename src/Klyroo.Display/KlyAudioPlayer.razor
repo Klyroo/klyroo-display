@@ -28,7 +28,7 @@
                     disabled="@Disabled"
                     aria-label="@(_playing ? Texts.Pause : Texts.Play)"
                     data-slot="media-play"
-                    @onclick="TogglePlayAsync">
+                    @onclick="OnTogglePlayClickAsync">
                 @RenderIcon(_playing ? "pause" : "play", Compact ? "size-3.5" : "size-4")
             </button>
 
@@ -81,7 +81,7 @@
                         aria-pressed="@(Muted ? "true" : "false")"
                         disabled="@Disabled"
                         data-slot="media-mute"
-                        @onclick="ToggleMuteAsync">
+                        @onclick="OnToggleMuteClickAsync">
                     @RenderIcon(Muted ? "volume-x" : "volume-2", "size-4")
                 </button>
                 <input type="range" min="0" max="1" step="0.05"
@@ -99,7 +99,7 @@
                         class="hidden @(Compact ? "h-6" : "h-7") items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums text-(--klyroo-text-muted) hover:bg-(--klyroo-bg-muted) hover:text-(--klyroo-text) @@xs:inline-flex"
                         aria-label="@Texts.PlaybackSpeed"
                         data-slot="media-rate"
-                        @onclick="CycleRateAsync">
+                        @onclick="OnCycleRateClickAsync">
                     @($"{Rate.ToString("0.##", CultureInfo.InvariantCulture)}×")
                 </button>
             }
@@ -431,6 +431,10 @@
         await RateChanged.InvokeAsync(Rate);
         StateHasChanged();
     }
+
+    private Task OnTogglePlayClickAsync() => TogglePlayAsync();
+    private Task OnToggleMuteClickAsync() => ToggleMuteAsync();
+    private Task OnCycleRateClickAsync() => CycleRateAsync();
 
     private async Task OnSeekInputAsync(ChangeEventArgs e)
     {

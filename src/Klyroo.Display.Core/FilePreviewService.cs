@@ -33,48 +33,56 @@ public sealed partial class FilePreviewService
     {
     }
 
-    private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> ImageExtensions =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "apng", "avif", "bmp", "gif", "heic", "heif", "ico", "jpeg", "jpg", "png", "svg", "webp"
-    };
+    ];
 
-    private static readonly HashSet<string> VideoExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> VideoExtensions =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "m4v", "mov", "mp4", "ogv", "webm"
-    };
+    ];
 
-    private static readonly HashSet<string> AudioExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> AudioExtensions =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "aac", "flac", "m4a", "mp3", "oga", "ogg", "opus", "wav", "weba"
-    };
+    ];
 
-    private static readonly HashSet<string> CsvExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> CsvExtensions =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "csv", "tsv"
-    };
+    ];
 
-    private static readonly HashSet<string> MarkdownExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> MarkdownExtensions =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "markdown", "md", "mdx"
-    };
+    ];
 
-    private static readonly HashSet<string> TextExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> TextExtensions =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "c", "cc", "cfg", "cmd", "conf", "cpp", "cs", "css", "dockerfile", "env", "go", "graphql", "h", "hpp",
         "htm", "html", "http", "ini", "java", "js", "json", "jsonc", "jsx", "kt", "less", "log", "lua", "makefile",
         "mjs", "php", "pl", "properties", "ps1", "py", "r", "razor", "rb", "rs", "sass", "scala", "scss", "sh",
         "sql", "srt", "svelte", "swift", "toml", "ts", "tsx", "txt", "vtt", "vue", "xml", "yaml", "yml", "zsh"
-    };
+    ];
 
-    private static readonly HashSet<string> OfficeExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> OfficeExtensions =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "doc", "docx", "key", "numbers", "odp", "ods", "odt", "pages", "ppt", "pptx", "rtf", "xls", "xlsx"
-    };
+    ];
 
-    private static readonly HashSet<string> ArchiveExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "7z", "bz2", "gz", "rar", "tar", "tgz", "xz", "zip"
-    };
+    private static readonly HashSet<string> ArchiveExtensions =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
+        "7z", "bz2", "gz", "rar", "tar", "tgz", "xz", "zip", "zst"
+    ];
 
     private IReadOnlyList<FilePreviewFile> _files = [];
     private FilePreviewOptions _options = new();

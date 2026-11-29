@@ -50,7 +50,7 @@ internal sealed class MediaElementInterop(IMediaElementHost host) : IAsyncDispos
         {
             module = await js.InvokeAsync<IJSObjectReference>("import", ModulePath);
         }
-        catch (JSDisconnectedException)
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or InvalidOperationException)
         {
             return;
         }
@@ -64,7 +64,17 @@ internal sealed class MediaElementInterop(IMediaElementHost host) : IAsyncDispos
         _reference = DotNetObjectReference.Create(this);
         _element = element;
         _options = options;
-        await module.InvokeVoidAsync("attach", element, _reference, ToScript(options), root);
+        try
+        {
+            await module.InvokeVoidAsync("attach", element, _reference, ToScript(options), root);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or InvalidOperationException)
+        {
+            await DisposeModuleAsync(module);
+            _reference.Dispose();
+            _reference = null;
+            return;
+        }
         _module = module;
         if (_disposed)
         {
@@ -80,7 +90,13 @@ internal sealed class MediaElementInterop(IMediaElementHost host) : IAsyncDispos
         if (_playPending)
         {
             _playPending = false;
-            await module.InvokeVoidAsync("play", element, _pendingFrom);
+            try
+            {
+                await module.InvokeVoidAsync("play", element, _pendingFrom);
+            }
+            catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or InvalidOperationException)
+            {
+            }
         }
     }
 
@@ -88,7 +104,13 @@ internal sealed class MediaElementInterop(IMediaElementHost host) : IAsyncDispos
     {
         if (_module is null || options == _options) return;
         _options = options;
-        await _module.InvokeVoidAsync("update", _element, ToScript(options));
+        try
+        {
+            await _module.InvokeVoidAsync("update", _element, ToScript(options));
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or InvalidOperationException)
+        {
+        }
     }
 
     public Task PlayAsync(double? from)
@@ -175,7 +197,13 @@ internal sealed class MediaElementInterop(IMediaElementHost host) : IAsyncDispos
     private async Task InvokeAsync(string identifier, params object?[] args)
     {
         if (_module is null) return;
-        await _module.InvokeVoidAsync(identifier, [_element, .. args]);
+        try
+        {
+            await _module.InvokeVoidAsync(identifier, [_element, .. args]);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or InvalidOperationException)
+        {
+        }
     }
 
     // Plain values only, so the call needs no reflection-based serialization of a custom type.
