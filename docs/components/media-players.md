@@ -2,8 +2,6 @@
 
 An audio control bar (KlyAudioPlayer) and a video frame with a control bar (KlyVideoPlayer) that can restrict playback to a clip, to a number of plays and to a timeline that cannot be moved. The component drives the media element through a small JavaScript module once the page is interactive, and under static server rendering the control bar shows but nothing plays.
 
-[Open the interactive page on klyroo.xyz](https://klyroo.xyz/components/media-players)
-
 ## Examples
 
 ### Audio player
