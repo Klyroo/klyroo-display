@@ -39,6 +39,14 @@ nav:
   - group: How-to guides
     pages:
       - guides
+  - components
+# BEGIN generated components navigation
+  - group: All components
+    pages:
+      - components/code-block
+      - components/file-list
+      - components/media-players
+# END generated components navigation
   - group: Reference
     pages:
       - page: api-reference
