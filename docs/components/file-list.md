@@ -2,8 +2,6 @@
 
 A list of files, each with an extension badge, its name, its size and its date (KlyFileList), and the overlay that previews them (KlyFilePreviewProvider, driven through FilePreviewService). A click on a file opens the whole list as a gallery at that file, once a KlyFilePreviewProvider is mounted and the page is interactive. Otherwise the name is a plain link to Src.
 
-[Open the interactive page on klyroo.xyz](https://klyroo.xyz/components/file-list)
-
 ## Examples
 
 ### Rows with a description, meta and icon

@@ -2,8 +2,6 @@
 
 A block of source code with a label, syntax highlighting and a copy button (KlyCodeBlock), and a value that stays masked until the user reveals it (KlySecretBlock). The highlighter (CodeHighlighter in Klyroo.Display.Core) colors thirteen languages with the colors of the Klyroo.UI theme, and the text of a block is exactly the code, with any markup in it escaped.
 
-[Open the interactive page on klyroo.xyz](https://klyroo.xyz/components/code-block)
-
 ## Examples
 
 ### Languages, label and copy
