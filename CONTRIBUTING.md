@@ -65,6 +65,7 @@ flowchart LR
 | `src/Klyroo.Display/Theming/DisplayThemes.cs`, `src/Klyroo.Display/*Ui.cs`, `src/Klyroo.Display/KlyrooDisplayOptions.cs` | The default classes of every slot, the `CodeBlockUi`, `SecretBlockUi` and `FileListUi` records for one instance, and the options `AddKlyrooDisplay` configures. |
 | `src/Klyroo.Display/DisplayTexts.cs`, `Localization` | Every built-in text, and one `DisplayTexts` set per locale in `DisplayLocales.<Language>.cs`, with the reviewed codes in `DisplayLocales.cs`. |
 | `src/Klyroo.Display/wwwroot` | `klyroo-display-media.js` and `klyroo-display.css` (see below). |
+| `build/build-css.sh` | Regenerates `klyroo-display.css` from the sources with the Tailwind CLI (see [The stylesheet](#the-stylesheet-and-the-media-module)). |
 | `src/Klyroo.Display.Maui` | The native .NET MAUI controls, with its own [README](src/Klyroo.Display.Maui/README.md). It needs the MAUI workload and is not in `Klyroo.Display.slnx`. |
 | `tests/Klyroo.Display.Tests` | bUnit tests of the components and xUnit tests of the core. |
 | `tests/Klyroo.Display.Maui.Tests` | xUnit tests of the native controls on the plain `net11.0` target, with no device. Not in `Klyroo.Display.slnx`. |
@@ -97,7 +98,7 @@ The controls keep the type names of the Blazor components in the namespace `Klyr
 
 ## The stylesheet and the media module
 
-- `src/Klyroo.Display/wwwroot/klyroo-display.css` is compiled Tailwind CSS: the utility classes the components use, shipped so that an app needs no Tailwind build. Do not edit it by hand. A class you add to a component that is not already in the file renders unstyled, so say so in the pull request.
+- `src/Klyroo.Display/wwwroot/klyroo-display.css` is generated: the Tailwind CSS v4 theme variables and the utility classes that the sources of `src/Klyroo.Display` use, so an app needs no Tailwind build of its own. Do not edit it by hand. When your change adds or removes a utility class, run `build/build-css.sh` and commit the stylesheet with the change. The script compiles with the Tailwind CLI 4.3.5 that the Klyroo.UI build caches under `~/.klyroo/tailwind/` (building the documentation site fetches it), and its header explains how to point it at another binary.
 - `src/Klyroo.Display/wwwroot/klyroo-display-media.js` is readable source: it drives the media element of the players and the focus trap of the file preview. Edit it directly and keep its exports. The repository has no JavaScript test runner, and the bUnit tests only stub the module, so describe in the pull request how you checked a change in a browser.
 
 ## Documentation site
