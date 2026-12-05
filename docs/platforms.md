@@ -6,7 +6,7 @@ What runs where, what each environment needs, and the limitations of this versio
 
 | | `Klyroo.Display.Core` | `Klyroo.Display` |
 | :--- | :--- | :--- |
-| Target framework | `net11.0` | `net11.0` |
+| Target frameworks | `net10.0`, `net11.0` | `net10.0`, `net11.0` |
 | Depends on | nothing | `Klyroo.Display.Core`, `Klyroo.UI` |
 | `IsTrimmable` | yes | yes |
 | `IsAotCompatible` | yes | not declared |

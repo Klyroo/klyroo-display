@@ -2,7 +2,7 @@
 
 This tutorial builds a small order page: first the headless pieces in plain C#, then a Blazor page that shows a code sample, a masked key and the attachments of an order, and opens an invoice in the file preview overlay. It takes about ten minutes.
 
-Check the [prerequisites](../README.md#prerequisites) first: the .NET 11 SDK, and for the components a Blazor app with Klyroo.UI set up.
+Check the [prerequisites](../README.md#prerequisites) first: the .NET 10 or .NET 11 SDK, and for the components a Blazor app with Klyroo.UI set up.
 
 ## 1. Install the packages
 
