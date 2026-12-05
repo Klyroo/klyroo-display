@@ -4,9 +4,39 @@ Rich content for Blazor: a syntax-highlighted code block, a masked secret block,
 
 [![CI](https://github.com/klyroo/klyroo-display/actions/workflows/ci.yml/badge.svg)](https://github.com/klyroo/klyroo-display/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/vpre/Klyroo.Display.svg)](https://www.nuget.org/packages/Klyroo.Display)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/klyroo/klyroo-display/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/klyroo/klyroo-display/blob/main/LICENSE) [![Docs](https://img.shields.io/badge/docs-display.klyroo.xyz-ec4899)](https://display.klyroo.xyz/) [![Good first issues](https://img.shields.io/github/issues/Klyroo/klyroo-display/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/Klyroo/klyroo-display/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+
+[![The Klyroo.Display playground: a SQL code block with line numbers and two emphasized runs of lines, the tokens the highlighter found below it, the knobs on the left and the Razor code on the right](https://raw.githubusercontent.com/Klyroo/klyroo-display/main/.github/assets/playground-light.png)](https://klyroo.xyz/playground/display/)
+
+**[Documentation](https://display.klyroo.xyz/)** · **[Open the playground](https://klyroo.xyz/playground/display/)** · [Getting started](docs/getting-started.md) · [Guides](docs/guides.md) · [Contributing](CONTRIBUTING.md)
 
 Some content needs more than markup: code that has to be colored, copied and annotated, a value that must stay masked until the user asks, a list of attachments that opens in a viewer, a clip with a play limit. Klyroo.Display ships those as distinct typed components, each with only the parameters it reads, and keeps the logic behind them in a core package with no UI dependency, so the highlighter and the file helpers also run in an API or a worker. File preview works through a service: you inject it, call `Open`, and a provider renders the overlay. The Blazor package targets Blazor Web Apps and declares support for .NET MAUI Blazor Hybrid platforms. The plain read-only blocks (alerts, statistics, tables, timelines and the like) are components of [Klyroo.UI](https://github.com/klyroo/klyroo-ui).
+
+## Why Klyroo.Display
+
+Code samples, masked keys, attachments and restricted media players look small, but each one hides details that are easy to get wrong when you build it by hand:
+
+- **Highlighting runs in .NET.** `CodeHighlighter` is a C# scanner in the core package, so a code block is colored when the server renders it, in static server rendering too, and the same call returns escaped markup for an e-mail or a page Blazor does not render. The browser loads no script for it.
+- **Copying gives the code exactly.** The tokens concatenate to the input and line numbers are drawn by CSS, so selecting the block or pressing its copy button never picks up numbers or markup, and a `<script>` in a sample stays text.
+- **A masked secret stays out of the page.** While `KlySecretBlock` is masked, the markup holds the bullets and the last `VisibleChars` characters only; the copy button still copies the whole value, so the user never has to reveal it to use it.
+- **One overlay previews every attachment.** Inject `FilePreviewService` and call `Open` or `OpenGallery`: `KlyFilePreviewProvider` picks the renderer from the file kind (PDF, image, video, audio, CSV, Markdown, text), the container from the gallery, and handles the keyboard, while a `Rendition` stands in for an Office file the browser cannot show.
+- **URLs are checked before they render.** The components pass every file and media address through `FilePreviewService.SafeUrl`, which rejects `javascript:`, `vbscript:` and `data:text/html`, so a link that comes from user data cannot run script in your page.
+- **Play limits are part of the player.** `Start` and `End` cut a clip, `MaxPlays` caps the starts, `Seekable="false"` locks the timeline, and `@bind-Plays` keeps the count in your component so you can store it, which turns an exam or listening exercise into a few parameters.
+
+The [playground](https://klyroo.xyz/playground/display/) runs the real components in your browser: pick the code block, the secret block, the file list or a player, turn its knobs (language, emphasized lines, visible characters, play limit, locked timeline), and the component, the panel that explains it (the tokens the highlighter found, what the masked markup holds, the plays used) and the Razor code beside it all follow.
+
+## What you can build
+
+| You want | Start with |
+| :--- | :--- |
+| Documentation pages with colored code samples and a copy button | [Highlight a code sample](docs/guides.md#highlight-a-code-sample) |
+| A tutorial that points the reader at specific lines of a snippet | [Number the lines and emphasize some of them](docs/guides.md#number-the-lines-and-emphasize-some-of-them) |
+| Colored code in an e-mail, a static page or a PDF | [Highlight code outside Blazor](docs/guides.md#highlight-code-outside-blazor) |
+| An API key settings page with a masked key and a copy button | [Mask a secret and let the user reveal it](docs/guides.md#mask-a-secret-and-let-the-user-reveal-it) |
+| An attachments panel whose files open in a viewer | [Open files from an attachment list](docs/guides.md#open-files-from-an-attachment-list) |
+| A document viewer that shows a Word file through its PDF conversion | [Preview a gallery with a converted Office document](docs/guides.md#preview-a-gallery-with-a-converted-office-document) |
+| A listening exercise where each extract can be started twice | [Limit how many times a clip can be started](docs/guides.md#limit-how-many-times-a-clip-can-be-started) |
+| An upload endpoint that checks the file kind and reads a CSV | [Detect file kinds and parse CSV on the server](docs/guides.md#detect-file-kinds-and-parse-csv-on-the-server) |
 
 ## Features
 
@@ -31,8 +61,8 @@ For native .NET MAUI apps without a `BlazorWebView`, the repository also include
 
 To use the library in an app:
 
-- **The .NET 11 SDK**, and an app that targets `net11.0`. The packages are prereleases, so every `dotnet add package` command needs `--prerelease`.
-- **`Klyroo.Display.Core`** alone (code highlighting, file kinds, CSV parsing, sizes) runs in any .NET 11 app.
+- **The .NET 10 or .NET 11 SDK**, and an app that targets `net10.0` or `net11.0`. The packages are prereleases, so every `dotnet add package` command needs `--prerelease`.
+- **`Klyroo.Display.Core`** alone (code highlighting, file kinds, CSV parsing, sizes) runs in any .NET 10 or .NET 11 app.
 - **A Blazor app** for `Klyroo.Display`: a Blazor Web App or a .NET MAUI Blazor Hybrid app. The code, secret and file list blocks render in static server rendering; the media players, copy buttons, the Reveal toggle, Show more and the file preview need an interactive render mode. In a WebAssembly or Auto app, register the services in the server project and in the `.Client` project.
 - **Klyroo.UI set up in the app.** `Klyroo.Display` brings the Klyroo.UI package, and `AddKlyrooDisplay()` registers its services, but the layout still needs the Klyroo.UI stylesheets in `<head>` and `<KlyApp>` around the body, as described in the [Klyroo.UI installation](https://github.com/klyroo/klyroo-ui#installation).
 - **`<KlyFilePreviewProvider>` in the layout** to open file previews, and a secure context (HTTPS or `localhost`) for the copy buttons, which use the clipboard API.
@@ -130,8 +160,8 @@ To preview files, add `<KlyFilePreviewProvider />` once to an interactive layout
 
 ## Compatibility
 
-- .NET 11 SDK.
-- `Klyroo.Display.Core` runs anywhere .NET 11 runs and is marked `IsAotCompatible` and `IsTrimmable`.
+- .NET 10 and .NET 11: the packages target `net10.0` and `net11.0` (the tests run on `net11.0`), and building this repository needs the .NET 11 SDK (`global.json`).
+- `Klyroo.Display.Core` runs anywhere .NET 10 or .NET 11 runs and is marked `IsAotCompatible` and `IsTrimmable`.
 - `Klyroo.Display` renders in Interactive Server, WebAssembly, Auto and static server rendering. Copy buttons, the Reveal toggle, Show more, the player controls and the file preview overlay need an interactive render mode.
 - `Klyroo.Display` declares `browser`, `ios`, `android`, `maccatalyst` and `windows` as supported platforms for .NET MAUI Blazor Hybrid. It is marked `IsTrimmable` but not `IsAotCompatible`.
 - `Klyroo.Display` depends on `Klyroo.UI` for theming and the base components.
@@ -148,15 +178,25 @@ Klyroo is a family of independent .NET libraries that compose. Each one has its 
 | [Klyroo.Form](https://github.com/klyroo/klyroo-form) | Schema-driven forms, validation and wizards |
 | [Klyroo.Dashboard](https://github.com/klyroo/klyroo-dashboard) | Dashboard controller, filters and Blazor blocks: stats, gauges, charts, tables and feeds |
 | **[Klyroo.Display](https://github.com/klyroo/klyroo-display)** | Code highlighting, file preview and audio and video players |
-| [Klyroo.Spreadsheet](https://github.com/klyroo/klyroo-spreadsheet) | Import wizard for CSV, TSV and pasted data, with column and value mapping |
+| [Klyroo.Spreadsheet](https://github.com/klyroo/klyroo-spreadsheet) | Import wizard for CSV, TSV, Excel and pasted data, with column and value mapping |
 | [Klyroo.Agent](https://github.com/klyroo/klyroo-agent) | Bridge that lets AI agents read and act on Klyroo forms, dashboards and imports |
 | [Klyroo.Hotkey](https://github.com/klyroo/klyroo-hotkey) | Server-side .NET client for Hotkey cloud browsers, human handoffs and signed webhooks |
 | [Klyroo.Stack](https://github.com/klyroo/klyroo-stack) | Meta-package, MCP documentation server and `dotnet new` templates |
 
 ## Contributing
 
-Contributions are welcome. Read [CONTRIBUTING.md](https://github.com/klyroo/klyroo-display/blob/main/CONTRIBUTING.md) before opening a pull request, and follow the
-[code of conduct](https://github.com/klyroo/klyroo-display/blob/main/CODE_OF_CONDUCT.md). Report security issues privately as described in [SECURITY.md](https://github.com/klyroo/klyroo-display/blob/main/SECURITY.md).
+Klyroo.Display is built in the open, and a contribution of any size helps, from a typo in a guide to a new language for the highlighter. A few places to start:
+
+- **Pick a [good first issue](https://github.com/Klyroo/klyroo-display/issues?q=is%3Aopen+label%3A%22good+first+issue%22).** Each one names the files to touch and how to check the result, and you can ask questions on the issue itself.
+- **Review a translation.** Only the English and French text sets have been reviewed by a native speaker (`DisplayLocales.ReviewedCodes`). If you read Arabic, Chinese, Dutch, German, Italian, Japanese, Portuguese, Russian or Spanish, a review of one file in `src/Klyroo.Display/Localization` is a complete pull request.
+- **Bring the native MAUI controls closer to Blazor.** [`Klyroo.Display.Maui`](src/Klyroo.Display.Maui/README.md) lists how its controls differ from the Blazor components: some are web concepts that have no native equivalent, others are open work, such as the translated text sets of the Blazor package, which the native controls do not have.
+- **Improve the documentation.** Every page of [display.klyroo.xyz](https://display.klyroo.xyz/) has an "Edit this page" link to its Markdown file in `docs/`, and a question in [Discussions](https://github.com/Klyroo/klyroo-display/discussions) shows us where a page leaves you guessing.
+
+[CONTRIBUTING.md](https://github.com/klyroo/klyroo-display/blob/main/CONTRIBUTING.md) walks you from a fresh clone to an open pull request, with a map of the code. Please follow the [code of conduct](https://github.com/klyroo/klyroo-display/blob/main/CODE_OF_CONDUCT.md), and report security issues privately as described in [SECURITY.md](https://github.com/klyroo/klyroo-display/blob/main/SECURITY.md).
+
+The [contributor graph](https://github.com/Klyroo/klyroo-display/graphs/contributors) lists everyone who has helped build Klyroo.Display.
+
+[![Contributors to Klyroo.Display](https://contrib.rocks/image?repo=Klyroo/klyroo-display)](https://github.com/Klyroo/klyroo-display/graphs/contributors)
 
 ## License
 
