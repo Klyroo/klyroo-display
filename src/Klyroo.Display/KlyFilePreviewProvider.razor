@@ -48,12 +48,12 @@
                             @if (current.Size is { } sz)
                             {
                                 <span>·</span>
-                                <span>@FilePreviewService.FormatFileSize(sz, CultureInfo.InvariantCulture)</span>
+                                <span>@FilePreviewService.FormatFileSize(sz, FormatCulture)</span>
                             }
                             @if (current.UpdatedAt is { } updated)
                             {
                                 <span>·</span>
-                                <span>@updated.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</span>
+                                <span>@updated.ToString("d", FormatCulture)</span>
                             }
                         </div>
                     </div>

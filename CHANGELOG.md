@@ -20,6 +20,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Fixed
 
+- The size and the date in the header of `KlyFilePreviewProvider` follow the culture of the page, as in `KlyFileList`: they were always invariant (`2.5 KB` and `2026-12-21` for a French user, where the list showed `2,5 KB` and `21/12/2026`).
 - `FilePreviewService.FormatFileSize` picks the unit after rounding: a size just under 1 MB was `1024 KB` and one just under 10 KB `10.0 KB`; they are now `1.0 MB` and `10 KB`. Midpoints round away from zero (`10.5 KB` is `11 KB`, it was `10 KB`), and sizes from 1 TB are written in `TB` instead of thousands of `GB`.
 - The CSV stage of `KlyFilePreviewProvider` parses the file once instead of on every render of the dialog (a zoom click, a gallery step, a parent update), like the text stage already kept its highlighting.
 - Arrow keys, Home and End pressed on the seek or volume slider of a video or audio file in a `KlyFilePreviewProvider` gallery move the slider only: they also went to another file, since the keys reached the gallery navigation of the dialog. The keys pressed on a player stay with the player; Escape still closes the preview.
