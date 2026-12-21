@@ -20,6 +20,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Fixed
 
+- A file of `KlyFileList` whose address `SafeUrl` refuses is no longer an `<a>` without `href`, which the keyboard could not reach: its name is a button when the preview can open it, and plain text otherwise.
 - The CSS, SCSS and Less highlighter reads ahead at most once per character: a statement that ends inside the look-ahead of the previous one (a `;` within parentheses, as in a Less mixin) reuses its answer, where it read the next 1000 characters again (about 20 million reads for 40 000 characters of `(;`). The timing test of the pathological inputs measures processor time and runs alone, so a loaded machine no longer fails it.
 - Disposing `KlyAudioPlayer` or `KlyVideoPlayer` no longer throws when the `detach` call of the media module fails or times out (a `JSException` or `TaskCanceledException`): only a disconnected circuit was expected, and the exception surfaced from the disposal of the component.
 - `KlySecretBlock` masks a new `Value` again: a block that was revealed and then received another secret (a list without `@key`, a dialog that shows several keys one after the other) showed the new secret in clear.

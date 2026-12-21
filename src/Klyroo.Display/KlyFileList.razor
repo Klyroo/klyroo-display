@@ -41,7 +41,19 @@
                         @{
                             var safeHref = FilePreviewService.SafeUrl(file.Src);
                         }
-                        <a href="@safeHref" rel="noopener noreferrer" class="@_slots["name"]" data-slot="file-name" @onclick="@(() => Open(item))" @onclick:preventDefault="@CanPreview()">@name</a>
+                        @if (safeHref is not null)
+                        {
+                            <a href="@safeHref" rel="noopener noreferrer" class="@_slots["name"]" data-slot="file-name" @onclick="@(() => Open(item))" @onclick:preventDefault="@CanPreview()">@name</a>
+                        }
+                        else if (CanPreview())
+                        {
+                            @* A link without an address is not focusable: a file the preview can still open gets a button, so the keyboard reaches it. *@
+                            <button type="button" class="@_slots["name"] text-start" data-slot="file-name" @onclick="@(() => Open(item))">@name</button>
+                        }
+                        else
+                        {
+                            <span class="@_slots["name"]" data-slot="file-name">@name</span>
+                        }
                         @if (detail is not null)
                         {
                             <span class="@_slots["description"]" data-slot="file-description">@detail</span>
