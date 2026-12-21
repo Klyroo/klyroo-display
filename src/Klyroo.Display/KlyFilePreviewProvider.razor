@@ -421,9 +421,25 @@
         </div>,
     };
 
+    private string? _csvSource;
+    private string? _csvFileName;
+    private ParsedCsvPreview? _csvParsed;
+
+    // The table of the last CSV is kept: a re-render of the dialog (the expand button, a parent update, a Changed of the service) does not parse a large file again.
+    private ParsedCsvPreview ParseCsvOnce(FilePreviewFile file, string fileName)
+    {
+        if (_csvParsed is null || !ReferenceEquals(_csvSource, file.Content) || !string.Equals(_csvFileName, fileName, StringComparison.Ordinal))
+        {
+            _csvSource = file.Content;
+            _csvFileName = fileName;
+            _csvParsed = FilePreviewService.ParseCsv(file.Content, fileName);
+        }
+        return _csvParsed;
+    }
+
     private RenderFragment RenderCsvStage(FilePreviewFile file, string fileName)
     {
-        var parsed = FilePreviewService.ParseCsv(file.Content, fileName);
+        var parsed = ParseCsvOnce(file, fileName);
         return @<div class="flex h-full w-full flex-col gap-2" data-slot="renderer-csv">
             <div class="flex-1 overflow-auto rounded-(--klyroo-radius) border border-(--klyroo-border)">
                 <table class="min-w-full text-xs">

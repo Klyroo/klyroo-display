@@ -20,6 +20,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Fixed
 
+- The CSV stage of `KlyFilePreviewProvider` parses the file once instead of on every render of the dialog (a zoom click, a gallery step, a parent update), like the text stage already kept its highlighting.
 - Arrow keys, Home and End pressed on the seek or volume slider of a video or audio file in a `KlyFilePreviewProvider` gallery move the slider only: they also went to another file, since the keys reached the gallery navigation of the dialog. The keys pressed on a player stay with the player; Escape still closes the preview.
 - A long file name in `KlyFileList` wraps instead of being cut.
 - The control bar of `KlyVideoPlayer` and `KlyAudioPlayer` answers the width of the player itself (container queries): under 672 px (576 px for the audio player) the timeline takes its own full row above the buttons, the volume slider goes under 448 px, the speed and picture-in-picture buttons under 320 px and the time under 240 px. On a phone the bar no longer wraps over the video, the seek slider no longer runs into the play button or the duration, and the centre play button leaves the bar its room. The audio player is a rounded box instead of a pill (still a pill on one row).
