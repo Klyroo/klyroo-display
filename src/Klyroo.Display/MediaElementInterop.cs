@@ -172,9 +172,10 @@ internal sealed class MediaElementInterop(IMediaElementHost host) : IAsyncDispos
             {
                 await _module.InvokeVoidAsync("detach", _element);
             }
-            catch (JSDisconnectedException)
+            catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or ObjectDisposedException)
             {
-                // The circuit is gone, and the element with it.
+                // The circuit is gone, and the element with it, or the page refused the call: a player that is going away has nothing left to detach,
+                // and an exception here would surface from the disposal of the component and end an Interactive Server circuit.
             }
             await DisposeModuleAsync(_module);
             _module = null;
@@ -189,7 +190,7 @@ internal sealed class MediaElementInterop(IMediaElementHost host) : IAsyncDispos
         {
             await module.DisposeAsync();
         }
-        catch (JSDisconnectedException)
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or ObjectDisposedException)
         {
         }
     }

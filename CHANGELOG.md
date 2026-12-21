@@ -20,6 +20,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Fixed
 
+- Disposing `KlyAudioPlayer` or `KlyVideoPlayer` no longer throws when the `detach` call of the media module fails or times out (a `JSException` or `TaskCanceledException`): only a disconnected circuit was expected, and the exception surfaced from the disposal of the component.
 - `KlySecretBlock` masks a new `Value` again: a block that was revealed and then received another secret (a list without `@key`, a dialog that shows several keys one after the other) showed the new secret in clear.
 - The size and the date in the header of `KlyFilePreviewProvider` follow the culture of the page, as in `KlyFileList`: they were always invariant (`2.5 KB` and `2026-12-21` for a French user, where the list showed `2,5 KB` and `21/12/2026`).
 - `FilePreviewService.FormatFileSize` picks the unit after rounding: a size just under 1 MB was `1024 KB` and one just under 10 KB `10.0 KB`; they are now `1.0 MB` and `10 KB`. Midpoints round away from zero (`10.5 KB` is `11 KB`, it was `10 KB`), and sizes from 1 TB are written in `TB` instead of thousands of `GB`.
