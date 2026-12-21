@@ -65,6 +65,7 @@ public static partial class DisplayLocales
         NoPreviewHint = "Скачайте файл, чтобы открыть его в другом приложении.",
         CsvSummary = (rows, columns, delimiter) => $"{rows} {RussianPlural(rows, "строка", "строки", "строк")} · {columns} {RussianPlural(columns, "столбец", "столбца", "столбцов")} · разделитель '{(delimiter == "tab" ? "табуляция" : delimiter)}'",
         CsvTruncated = n => $"Показаны первые {Grouped(n, "\u00a0")} {RussianPlural(n, "строка", "строки", "строк")}",
+        CsvColumnsTruncated = (shown, total) => $"Показаны первые {shown} из {Grouped(total, "\u00a0")} {RussianPlural(total, "столбца", "столбцов", "столбцов")}",
         MarkdownPreview = "Просмотр",
         MarkdownSource = "Исходный текст",
         LineCount = n => $"{n} {RussianPlural(n, "строка", "строки", "строк")}",

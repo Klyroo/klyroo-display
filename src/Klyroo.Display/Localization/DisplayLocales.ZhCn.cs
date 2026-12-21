@@ -64,6 +64,7 @@ public static partial class DisplayLocales
         NoPreviewHint = "请下载此文件并在其他应用程序中打开。",
         CsvSummary = (rows, columns, delimiter) => $"{rows} 行 · {columns} 列 · 分隔符 '{(delimiter == "tab" ? "制表符" : delimiter)}'",
         CsvTruncated = n => $"仅显示前 {Grouped(n, ",")} 行",
+        CsvColumnsTruncated = (shown, total) => $"仅显示前 {shown} 列（共 {Grouped(total, ",")} 列）",
         MarkdownPreview = "预览",
         MarkdownSource = "源代码",
         LineCount = n => $"{n} 行",

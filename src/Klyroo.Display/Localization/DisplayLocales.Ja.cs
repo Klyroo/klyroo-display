@@ -64,6 +64,7 @@ public static partial class DisplayLocales
         NoPreviewHint = "このファイルをダウンロードして、別のアプリケーションで開いてください。",
         CsvSummary = (rows, columns, delimiter) => $"{rows}行 · {columns}列 · 区切り文字 '{(delimiter == "tab" ? "タブ" : delimiter)}'",
         CsvTruncated = n => $"最初の{Grouped(n, ",")}行を表示しています",
+        CsvColumnsTruncated = (shown, total) => $"{Grouped(total, ",")}列のうち最初の{shown}列を表示しています",
         MarkdownPreview = "プレビュー",
         MarkdownSource = "ソース",
         LineCount = n => $"{n}行",

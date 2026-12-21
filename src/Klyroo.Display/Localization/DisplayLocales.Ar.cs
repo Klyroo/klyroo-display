@@ -64,6 +64,7 @@ public static partial class DisplayLocales
         NoPreviewHint = "نزّل هذا الملف لفتحه في تطبيق آخر.",
         CsvSummary = (rows, columns, delimiter) => $"{rows} {ArabicPlural(rows, "صف", "صفوف")} · {columns} {ArabicPlural(columns, "عمود", "أعمدة")} · الفاصل '{(delimiter == "tab" ? "علامة جدولة" : delimiter)}'",
         CsvTruncated = n => $"عرض أول {Grouped(n, ",")} {ArabicPlural(n, "صف", "صفوف")}",
+        CsvColumnsTruncated = (shown, total) => $"عرض أول {shown} من {Grouped(total, ",")} {ArabicPlural(total, "عمود", "أعمدة")}",
         MarkdownPreview = "معاينة",
         MarkdownSource = "المصدر",
         LineCount = n => $"{n} {ArabicPlural(n, "سطر", "أسطر")}",

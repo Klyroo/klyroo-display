@@ -186,6 +186,9 @@ public sealed record DisplayTexts
     /// <summary>The notice of a CSV table cut to its first rows, given the number of rows shown (<c>"Showing first 1,000 rows"</c>).</summary>
     public Func<int, string> CsvTruncated { get; init; } = n => $"Showing first {DisplayLocales.Grouped(n, ",")} rows";
 
+    /// <summary>The notice of a CSV table cut to its first columns, given the number of columns shown and the number in the file (<c>"Showing first 50 of 120 columns"</c>).</summary>
+    public Func<int, int, string> CsvColumnsTruncated { get; init; } = (shown, total) => $"Showing first {shown} of {DisplayLocales.Grouped(total, ",")} columns";
+
     /// <summary>The tab that shows rendered Markdown (<c>"Preview"</c>).</summary>
     public string MarkdownPreview { get; init; } = "Preview";
 

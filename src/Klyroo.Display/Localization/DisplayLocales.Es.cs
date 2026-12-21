@@ -64,6 +64,7 @@ public static partial class DisplayLocales
         NoPreviewHint = "Descarga este archivo para abrirlo en otra aplicación.",
         CsvSummary = (rows, columns, delimiter) => $"{rows} {(rows == 1 ? "fila" : "filas")} · {columns} {(columns == 1 ? "columna" : "columnas")} · delimitador '{(delimiter == "tab" ? "tabulación" : delimiter)}'",
         CsvTruncated = n => $"Se muestran las primeras {Grouped(n, ".")} filas",
+        CsvColumnsTruncated = (shown, total) => $"Se muestran las primeras {shown} de {Grouped(total, ".")} columnas",
         MarkdownPreview = "Vista previa",
         MarkdownSource = "Código fuente",
         LineCount = n => n == 1 ? "1 línea" : $"{n} líneas",

@@ -68,6 +68,7 @@ public sealed class DisplayLocalesTests : BunitContext
                     IReadOnlyList<string> units => units.Count == 5 ? units.ToArray() : [""],
                     Func<string, string, string> f => new[] { f("0:37", "1:00") },
                     Func<int, int, string, string> f => new[] { f(1, 1, "tab"), f(2, 12, ";") },
+                    Func<int, int, string> f => new[] { f(50, 51), f(50, 1_234) },
                     _ => throw new InvalidOperationException($"{property.Name} has an unexpected type."),
                 };
                 Assert.All(shown, s => Assert.False(string.IsNullOrWhiteSpace(s), $"{code}.{property.Name}"));

@@ -64,6 +64,7 @@ public static partial class DisplayLocales
         NoPreviewHint = "Download dit bestand om het in een andere toepassing te openen.",
         CsvSummary = (rows, columns, delimiter) => $"{rows} {(rows == 1 ? "rij" : "rijen")} · {columns} {(columns == 1 ? "kolom" : "kolommen")} · scheidingsteken '{(delimiter == "tab" ? "tab" : delimiter)}'",
         CsvTruncated = n => $"De eerste {Grouped(n, ".")} rijen worden getoond",
+        CsvColumnsTruncated = (shown, total) => $"De eerste {shown} van {Grouped(total, ".")} kolommen worden getoond",
         MarkdownPreview = "Voorbeeld",
         MarkdownSource = "Bron",
         LineCount = n => n == 1 ? "1 regel" : $"{n} regels",
