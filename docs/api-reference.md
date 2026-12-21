@@ -124,7 +124,7 @@ Holds the state of the file preview (the open gallery, the current file, the opt
 | `static ExtensionLabel(string? fileName, string? mime = null)` | `string` | Returns a short uppercase label for a badge: the extension, else the MIME subtype. |
 | `static ExtractExtension(string? fileNameOrUrl)` | `string?` | Extracts the lowercase extension, without the dot, from a file name or URL. |
 | `static FileNameFromUrl(string? src)` | `string` | Returns the last path segment of a URL, unescaped, to use as a file name. |
-| `static FormatFileSize(long bytes, CultureInfo? culture = null)` | `string` | Formats a byte count with binary steps of 1024 and the units `B`, `KB`, `MB` and `GB`. Values under 10 keep one decimal. |
+| `static FormatFileSize(long bytes, CultureInfo? culture = null)` | `string` | Formats a byte count with binary steps of 1024 and the units `B`, `KB`, `MB`, `GB` and `TB`. Values under 10 keep one decimal. The unit is chosen after rounding, so a size just under 1 MB is `1.0 MB`, not `1024 KB`. |
 | `GoTo(int index)` | `void` | Jumps to a file by index. The index wraps when `FilePreviewOptions.Loop` is set, and is clamped otherwise. |
 | `Next()` | `void` | Moves to the next file. At the last file it wraps to the first when `FilePreviewOptions.Loop` is set, and stays otherwise. |
 | `Open(FilePreviewFile file, FilePreviewOptions? options = null)` | `void` | Opens a single file in the preview. |
