@@ -44,7 +44,7 @@
                     <div class="flex min-w-0 flex-col">
                         <span class="truncate text-sm font-semibold text-(--klyroo-text-highlighted)" title="@fileName" data-slot="file-preview-title">@fileName</span>
                         <div class="flex flex-wrap items-center gap-1.5 text-xs text-(--klyroo-text-muted)" data-slot="file-preview-meta">
-                            <span>@kind</span>
+                            <span data-slot="file-preview-kind">@Texts.FileKind(kind)</span>
                             @if (current.Size is { } sz)
                             {
                                 <span>·</span>
@@ -201,7 +201,7 @@
                             </div>
                             <div class="flex justify-between gap-2">
                                 <dt class="text-(--klyroo-text-muted)">@Texts.DetailType</dt>
-                                <dd class="m-0 font-medium text-(--klyroo-text-highlighted)">@(current.Mime ?? kind.ToString())</dd>
+                                <dd class="m-0 font-medium text-(--klyroo-text-highlighted)">@(current.Mime ?? Texts.FileKind(kind))</dd>
                             </div>
                             @if (current.Size is { } sizeBytes)
                             {

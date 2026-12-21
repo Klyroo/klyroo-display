@@ -141,6 +141,21 @@ public sealed record DisplayTexts
     /// <summary>The close button of the preview (<c>"Close preview"</c>).</summary>
     public string ClosePreview { get; init; } = "Close preview";
 
+    /// <summary>The kind of a file in the header of the preview, and in the type row of its details when the file has no MIME type (<c>"PDF"</c>, <c>"Image"</c>, <c>"Office document"</c>).</summary>
+    public Func<FilePreviewKind, string> FileKind { get; init; } = kind => kind switch
+    {
+        FilePreviewKind.Pdf => "PDF",
+        FilePreviewKind.Image => "Image",
+        FilePreviewKind.Video => "Video",
+        FilePreviewKind.Audio => "Audio",
+        FilePreviewKind.Csv => "CSV",
+        FilePreviewKind.Markdown => "Markdown",
+        FilePreviewKind.Text => "Text",
+        FilePreviewKind.Office => "Office document",
+        FilePreviewKind.Archive => "Archive",
+        _ => "File",
+    };
+
     /// <summary>The notice above a rendition, given the kind of the original file (<c>"Converted preview · The original is a Office file."</c>).</summary>
     public Func<string, string> ConvertedPreview { get; init; } = kind => $"Converted preview · The original is a {kind} file.";
 
