@@ -362,11 +362,11 @@
                  class="max-h-[70dvh] max-w-full object-contain transition-transform" />
         </div>,
 
-        FilePreviewKind.Video => @<div class="w-full max-w-3xl" data-slot="renderer-video">
+        FilePreviewKind.Video => @<div class="w-full max-w-3xl" data-slot="renderer-video" @onkeydown="OnMediaStageKeyDown" @onkeydown:stopPropagation="true">
             <KlyVideoPlayer Src="@(FilePreviewService.SafeUrl(file.Src) ?? "")" Poster="@FilePreviewService.SafeUrl(file.Poster, allowDataSvgImage: true)" Title="@fileName" Tracks="@file.Tracks" Keyboard="false" />
         </div>,
 
-        FilePreviewKind.Audio => @<div class="flex w-full max-w-md flex-col items-center gap-4 rounded-(--klyroo-radius-md) border border-(--klyroo-border) bg-(--klyroo-bg-elevated) p-6" data-slot="renderer-audio">
+        FilePreviewKind.Audio => @<div class="flex w-full max-w-md flex-col items-center gap-4 rounded-(--klyroo-radius-md) border border-(--klyroo-border) bg-(--klyroo-bg-elevated) p-6" data-slot="renderer-audio" @onkeydown="OnMediaStageKeyDown" @onkeydown:stopPropagation="true">
             @{
                 var safePoster = FilePreviewService.SafeUrl(file.Poster, allowDataSvgImage: true);
             }
@@ -570,6 +570,16 @@
         if (act.OnSelect is not null)
         {
             await act.OnSelect(current);
+        }
+    }
+
+    // The keys pressed on the controls of a player (its seek and volume sliders move with the arrows, Home and End) belong to the player:
+    // they do not reach the gallery, which would otherwise also go to another file. Escape still closes the preview.
+    private void OnMediaStageKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            Preview.Close();
         }
     }
 
