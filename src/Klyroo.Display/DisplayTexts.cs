@@ -141,6 +141,9 @@ public sealed record DisplayTexts
     /// <summary>The close button of the preview (<c>"Close preview"</c>).</summary>
     public string ClosePreview { get; init; } = "Close preview";
 
+    /// <summary>The units of a file size, for bytes, kilobytes, megabytes, gigabytes and terabytes (<c>B</c>, <c>KB</c>, <c>MB</c>, <c>GB</c>, <c>TB</c>; <c>o</c>, <c>Ko</c>, <c>Mo</c>, <c>Go</c>, <c>To</c> in French). Five units.</summary>
+    public IReadOnlyList<string> FileSizeUnits { get; init; } = ["B", "KB", "MB", "GB", "TB"];
+
     /// <summary>The kind of a file in the header of the preview, and in the type row of its details when the file has no MIME type (<c>"PDF"</c>, <c>"Image"</c>, <c>"Office document"</c>).</summary>
     public Func<FilePreviewKind, string> FileKind { get; init; } = kind => kind switch
     {

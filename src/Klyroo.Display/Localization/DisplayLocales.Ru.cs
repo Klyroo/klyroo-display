@@ -42,6 +42,7 @@ public static partial class DisplayLocales
         ExpandPreview = "Развернуть просмотр",
         RestorePreview = "Восстановить размер просмотра",
         ClosePreview = "Закрыть просмотр",
+        FileSizeUnits = ["Б", "КБ", "МБ", "ГБ", "ТБ"],
         FileKind = kind => kind switch
         {
             FilePreviewKind.Pdf => "PDF",

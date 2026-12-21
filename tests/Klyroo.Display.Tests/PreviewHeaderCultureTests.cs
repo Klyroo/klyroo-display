@@ -25,6 +25,6 @@ public sealed class PreviewHeaderCultureTests : BunitContext
         cut.FindComponent<KlyFilePreviewProvider>().Render();
 
         var meta = cut.Find("[data-slot=file-preview-meta]").TextContent;
-        Assert.Contains("2,5 KB", meta, StringComparison.Ordinal);
+        Assert.Contains("2,5 Ko", meta, StringComparison.Ordinal);
     }
 }

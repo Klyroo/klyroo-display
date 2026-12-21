@@ -48,7 +48,7 @@
                             @if (current.Size is { } sz)
                             {
                                 <span>·</span>
-                                <span>@FilePreviewService.FormatFileSize(sz, FormatCulture)</span>
+                                <span>@FilePreviewService.FormatFileSize(sz, FormatCulture, Texts.FileSizeUnits)</span>
                             }
                             @if (current.UpdatedAt is { } updated)
                             {
@@ -207,7 +207,7 @@
                             {
                                 <div class="flex justify-between gap-2">
                                     <dt class="text-(--klyroo-text-muted)">@Texts.DetailSize</dt>
-                                    <dd class="m-0 tabular-nums font-medium text-(--klyroo-text-highlighted)">@FilePreviewService.FormatFileSize(sizeBytes, CultureInfo.InvariantCulture)</dd>
+                                    <dd class="m-0 tabular-nums font-medium text-(--klyroo-text-highlighted)">@FilePreviewService.FormatFileSize(sizeBytes, FormatCulture, Texts.FileSizeUnits)</dd>
                                 </div>
                             }
                             @if (current.Details is { Count: > 0 })
