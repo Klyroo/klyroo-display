@@ -134,7 +134,8 @@ Renders the file preview overlay that FilePreviewService opens: a dialog, drawer
 | Name | Type | Description |
 | :--- | :--- | :--- |
 | `Class` | `string` | Classes added to the root element, merged last so they win over the theme. |
-| `MarkdownRenderer` | `Func<string, string>` | Converts the Markdown of a file to HTML. The result is rendered as markup without sanitizing, so use a renderer that escapes untrusted input. When null , Markdown files are shown as source. |
+| `MarkdownRenderer` | `Func<string, string>` | Converts the Markdown of a file to HTML. When null , Markdown files are shown as source. The result is rendered as markup, after SanitizeMarkdownHtml (or the one of KlyrooDisplayOptions ) when one is set and as it is otherwise: for files your users upload, set one, or use a renderer that escapes the HTML of its input (Markdig with DisableHtml() ). |
+| `SanitizeMarkdownHtml` | `Func<string, string>` | Opt-in: cleans the HTML of MarkdownRenderer before it is rendered, so a Markdown file with raw HTML in it (a &lt;script> , an onerror handler, a javascript: link) cannot run script in the page. String) is the built-in allow-list for Markdown output: SanitizeMarkdownHtml="MarkdownHtmlSanitizer.Sanitize" ; plug a full sanitizer (Ganss.Xss HtmlSanitizer ) for richer HTML. It replaces the one of KlyrooDisplayOptions for this provider. null , the default, keeps the options' one, or none. |
 
 #### Slots
 
