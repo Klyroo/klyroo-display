@@ -4,7 +4,7 @@
 
 ## Klyroo.Display.Core
 
-Static classes and extensions (1) · Classes (4) · Records (4) · Structs (2) · Enums (7)
+Static classes and extensions (2) · Classes (4) · Records (4) · Structs (2) · Enums (7)
 
 ### Static classes and extensions
 
@@ -33,6 +33,16 @@ A dependency-free syntax highlighter: it splits source code into `CodeToken` sli
 | `static Tokenize(string? code, CodeLanguage? language)` | `IReadOnlyList<CodeToken>` | Splits source code into tokens. |
 | `static TokenName(CodeTokenKind kind)` | `string` | The value of the `data-token` attribute of a token category (`keyword`, `string`...); `plain` for `CodeTokenKind.Plain`. |
 
+#### `MarkdownHtmlSanitizer`
+
+`Klyroo.Display` · service
+
+An allow-list sanitizer for the HTML a Markdown renderer produces, for `KlyFilePreviewProvider.SanitizeMarkdownHtml`. It reads the HTML and writes it again: only the elements Markdown produces (paragraphs, headings, lists, links, images, emphasis, code, quotes, tables, task list checkboxes...) and a few of their attributes survive, every text and attribute value is escaped again, and nothing it did not recognize is copied through.
+
+| Method | Returns | Description |
+| :--- | :--- | :--- |
+| `static Sanitize(string? html)` | `string` | Sanitizes the HTML a Markdown renderer produced, as described on `MarkdownHtmlSanitizer`. |
+
 ### Classes
 
 #### `FilePreviewAction`
@@ -49,7 +59,7 @@ A custom button added to the header of the file preview.
 | :--- | :--- | :--- |
 | `Href` (init) | `string?` | A URL. When set, the action renders as a link to it instead of a button, and `FilePreviewAction.OnSelect`, when also set, still runs on click. |
 | `Icon` (init) | `string?` | An icon name shown before the label, resolved through the icons of Klyroo.UI. |
-| `Label` (init) | `string` | The button text. |
+| `Label` (required init) | `string` | The button text. |
 | `OnSelect` (init) | `Func<FilePreviewFile, Task>?` | The callback invoked with the file being previewed when the action is clicked. |
 
 #### `FilePreviewFile`
@@ -75,7 +85,7 @@ A file to show in `KlyFilePreviewProvider`. Pass it to `FilePreviewService.Open`
 | `Poster` (init) | `string?` | The poster image of a video, or the cover image of an audio file. |
 | `Rendition` (init) | `FilePreviewFile?` | A file shown instead of this one, for example a PDF conversion of an Office document. The original stays available for download. |
 | `Size` (init) | `long?` | The size in bytes, shown in the header and in the details panel. |
-| `Src` (init) | `string` | The URL or data URI of the file. Images, video, audio and PDF are loaded from it by the browser. |
+| `Src` (required init) | `string` | The URL or data URI of the file. Images, video, audio and PDF are loaded from it by the browser. |
 | `Tracks` (init) | `IReadOnlyList<VideoPlayerTrack>?` | Caption tracks passed to the video player. |
 | `UpdatedAt` (init) | `DateTimeOffset?` | The last-modified time, shown in the header as a date. |
 
@@ -115,6 +125,10 @@ Holds the state of the file preview (the open gallery, the current file, the opt
 | `IsOpen` | `bool` | Whether a preview session is open. |
 | `Options` | `FilePreviewOptions` | The options of the current session. |
 
+| Event | Type | Description |
+| :--- | :--- | :--- |
+| `Changed` | `Action?` | Raised when the open state, the file list or the current index changes. |
+
 | Method | Returns | Description |
 | :--- | :--- | :--- |
 | `Close()` | `void` | Closes the preview. Does nothing when it is already closed. |
@@ -125,6 +139,7 @@ Holds the state of the file preview (the open gallery, the current file, the opt
 | `static ExtractExtension(string? fileNameOrUrl)` | `string?` | Extracts the lowercase extension, without the dot, from a file name or URL. |
 | `static FileNameFromUrl(string? src)` | `string` | Returns the last path segment of a URL, unescaped, to use as a file name. |
 | `static FormatFileSize(long bytes, CultureInfo? culture = null)` | `string` | Formats a byte count with binary steps of 1024 and the units `B`, `KB`, `MB`, `GB` and `TB`. Values under 10 keep one decimal. The unit is chosen after rounding, so a size just under 1 MB is `1.0 MB`, not `1024 KB`. |
+| `static FormatFileSize(long bytes, CultureInfo? culture, IReadOnlyList<string> units)` | `string` | Formats a byte count like `FilePreviewService.FormatFileSize`, with the units of a language: `o`, `Ko`, `Mo`, `Go`, `To` in French. The components pass the `FileSizeUnits` of their locale. |
 | `GoTo(int index)` | `void` | Jumps to a file by index. The index wraps when `FilePreviewOptions.Loop` is set, and is clamped otherwise. |
 | `Next()` | `void` | Moves to the next file. At the last file it wraps to the first when `FilePreviewOptions.Loop` is set, and stays otherwise. |
 | `Open(FilePreviewFile file, FilePreviewOptions? options = null)` | `void` | Opens a single file in the preview. |
@@ -132,6 +147,8 @@ Holds the state of the file preview (the open gallery, the current file, the opt
 | `static ParseCsv(string? content, string? fileName = null, int maxRows = 1000)` | `ParsedCsvPreview` | Parses CSV or TSV text: quoted fields, doubled quotes and newlines inside quotes follow RFC 4180, and a leading byte order mark is removed. The delimiter is detected among `,`, `;`, tab and `\|` from the first line, and is a tab when `fileName` ends in `.tsv`. |
 | `Previous()` | `void` | Moves to the previous file. At the first file it wraps to the last when `FilePreviewOptions.Loop` is set, and stays otherwise. |
 | `ResolveContainer()` | `FilePreviewContainer` | Returns `FilePreviewOptions.Mode` when it is set. Otherwise returns the largest container suggested by `FilePreviewService.DefaultContainerForKind` across the gallery (using each file's rendition when it has one), so a gallery with a PDF opens in a drawer. |
+| `static SafeAspectRatio(string? aspectRatio, string fallback = "16 / 9")` | `string` | Validates a CSS `aspect-ratio` value (for example `"16 / 9"`, `"1"` or `"auto"`) to prevent CSS injection. |
+| `static SafeUrl(string? url, bool allowDataMedia = true, bool allowDataSvgImage = false, bool allowMailto = false)` | `string?` | Validates a URL before rendering it into `href`, `src`, `poster` or an `iframe`. Allows relative URLs, `http:`, `https:`, `blob:`, optionally `mailto:` (for links), and safe non-HTML `data:` media URIs. Rejects control characters and executable schemes such as `javascript:`, `vbscript:`, and `data:text/html`. |
 
 ### Records
 
@@ -212,8 +229,8 @@ A run of lines of a code, counted from 1 and inclusive at both ends, such as the
 
 | Constructor | Description |
 | :--- | :--- |
-| `CodeLineRange(int Start, int End)` | A run of lines of a code, counted from 1 and inclusive at both ends, such as the lines a code block emphasizes. A single line converts implicitly from an `Int32`, so `[3, new CodeLineRange(6, 9)]` is lines 3 and 6 to 9. |
 | `CodeLineRange(int line)` | Creates the range of one line. |
+| `CodeLineRange(int Start, int End)` | A run of lines of a code, counted from 1 and inclusive at both ends, such as the lines a code block emphasizes. A single line converts implicitly from an `Int32`, so `[3, new CodeLineRange(6, 9)]` is lines 3 and 6 to 9. |
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
@@ -224,6 +241,10 @@ A run of lines of a code, counted from 1 and inclusive at both ends, such as the
 | :--- | :--- | :--- |
 | `Contains(int line)` | `bool` | Whether a line (counted from 1) is in the range. A range whose end is before its start contains no line. |
 | `static Of(int start, int end)` | `CodeLineRange` | Creates a range from its two ends. |
+
+| Operator | Returns | Description |
+| :--- | :--- | :--- |
+| `implicit operator CodeLineRange(int line)` | `CodeLineRange` | Converts a line number to the range of that line. |
 
 #### `CodeToken`
 
@@ -466,7 +487,8 @@ Renders the file preview overlay that `FilePreviewService` opens: a dialog, draw
 | Parameter | Type | Description |
 | :--- | :--- | :--- |
 | `ChildContent` | `RenderFragment?` | Content rendered before the overlay. Use it to wrap your layout, or leave it empty and place the provider next to it. |
-| `MarkdownRenderer` | `Func<string, string>?` | Converts the Markdown of a file to HTML. The result is rendered as markup without sanitizing, so use a renderer that escapes untrusted input. When `null`, Markdown files are shown as source. |
+| `MarkdownRenderer` | `Func<string, string>?` | Converts the Markdown of a file to HTML. When `null`, Markdown files are shown as source. The result is rendered as markup, after `KlyFilePreviewProvider.SanitizeMarkdownHtml` (or the one of `KlyrooDisplayOptions`) when one is set and as it is otherwise: for files your users upload, set one, or use a renderer that escapes the HTML of its input (Markdig with `DisableHtml()`). |
+| `SanitizeMarkdownHtml` | `Func<string, string>?` | Opt-in: cleans the HTML of `KlyFilePreviewProvider.MarkdownRenderer` before it is rendered, so a Markdown file with raw HTML in it (a `<script>`, an `onerror` handler, a `javascript:` link) cannot run script in the page. `MarkdownHtmlSanitizer.Sanitize` is the built-in allow-list for Markdown output: `SanitizeMarkdownHtml="MarkdownHtmlSanitizer.Sanitize"`; plug a full sanitizer (Ganss.Xss `HtmlSanitizer`) for richer HTML. It replaces the one of `KlyrooDisplayOptions` for this provider. `null`, the default, keeps the options' one, or none. |
 
 Also accepts the parameters of `KlyComponentBase`.
 
@@ -481,7 +503,7 @@ A value that is masked until the user reveals it, such as an API key or a token,
 | `Copy` | `bool` | Whether the block shows a copy button, which copies the whole secret even while it is masked (`true` by default). The Reveal and copy buttons need an interactive render mode. |
 | `Label` | `string?` | The label above the value. Without it, the localized "Secret". |
 | `Ui` | `SecretBlockUi?` | Per-instance class overrides of the slots of the block, see `SecretBlockUi`. They are merged after the theme, and `Class` wins on the root slot. |
-| `Value` | `string?` | The secret, such as an API key or a token. While it is masked it is not written to the page at all, only its last `KlySecretBlock.VisibleChars` characters are. |
+| `Value` | `string?` | The secret, such as an API key or a token. While it is masked it is not written to the page at all, only its last `KlySecretBlock.VisibleChars` characters are. A new value is masked again, even when the previous one was revealed. |
 | `VisibleChars` | `int` | The number of trailing characters left visible while the value is masked (`4` by default). A longer value shows eight bullets followed by those characters. A value that is not longer than this number is fully masked, so a short secret is never shown whole. |
 
 Also accepts the parameters of `KlyComponentBase`.
@@ -593,7 +615,7 @@ Service registration for Klyroo.Display.
 
 `Klyroo.Display` · class
 
-Configuration of Klyroo.Display: the built-in texts of each locale. It is an extension of `KlyrooOptions` (`KlyrooOptions.Extension``). Configure it with `services.AddKlyrooDisplay(d => ...)`, in code shared by the server and the WebAssembly client.
+Configuration of Klyroo.Display: the built-in texts of each locale. It is an extension of `KlyrooOptions` (`KlyrooOptions.Extension`). Configure it with `services.AddKlyrooDisplay(d => ...)`, in code shared by the server and the WebAssembly client.
 
 | Constructor | Description |
 | :--- | :--- |
@@ -603,6 +625,7 @@ Configuration of Klyroo.Display: the built-in texts of each locale. It is an ext
 | :--- | :--- | :--- |
 | `CodeBlock` | `ComponentTheme` | The look of `KlyCodeBlock`: its slots (`root`, `pre`, `line`, the `token*` colors...) with their default classes. Add classes in `AddKlyrooDisplay`. |
 | `FileList` | `ComponentTheme` | The look of `KlyFileList`. Add classes in `AddKlyrooDisplay`. |
+| `SanitizeMarkdownHtml` (get, set) | `Func<string, string>?` | Opt-in: cleans the HTML the `MarkdownRenderer` of every `KlyFilePreviewProvider` produces before it is rendered, unless the provider sets its own `SanitizeMarkdownHtml`. Recommended whenever the Markdown files come from your users: `d.SanitizeMarkdownHtml = MarkdownHtmlSanitizer.Sanitize;`, or a full sanitizer such as `html => new Ganss.Xss.HtmlSanitizer().Sanitize(html)`. `null`, the default, renders the HTML as the renderer wrote it. |
 | `SecretBlock` | `ComponentTheme` | The look of `KlySecretBlock`. Add classes in `AddKlyrooDisplay`. |
 
 | Method | Returns | Description |
@@ -659,6 +682,7 @@ The built-in texts of `KlyCodeBlock`, `KlySecretBlock`, `KlyFileList`, `KlyAudio
 | `Conceal` (init) | `string` | The button that masks a revealed secret block again (`"Conceal"`). |
 | `ConvertedPreview` (init) | `Func<string, string>` | The notice above a rendition, given the kind of the original file (`"Converted preview · The original is a Office file."`). |
 | `CopyCode` (init) | `string` | The accessible name of the copy button of a code block and of a secret block (`"Copy code"`). |
+| `CsvColumnsTruncated` (init) | `Func<int, int, string>` | The notice of a CSV table cut to its first columns, given the number of columns shown and the number in the file (`"Showing first 50 of 120 columns"`). |
 | `CsvSummary` (init) | `Func<int, int, string, string>` | The footer of a CSV table, given the number of rows, the number of columns and the delimiter (`"12 rows · 4 columns · delimiter ','"`, with `"tab"` for a tab). |
 | `CsvTruncated` (init) | `Func<int, string>` | The notice of a CSV table cut to its first rows, given the number of rows shown (`"Showing first 1,000 rows"`). |
 | `DetailName` (init) | `string` | The file name row of the details panel (`"Name"`). |
@@ -669,6 +693,8 @@ The built-in texts of `KlyCodeBlock`, `KlySecretBlock`, `KlyFileList`, `KlyAudio
 | `DownloadOriginal` (init) | `string` | The download link of the rendition notice (`"Download original"`). |
 | `ExitFullscreen` (init) | `string` | The fullscreen button of the video player while it is fullscreen (`"Exit fullscreen"`). |
 | `ExpandPreview` (init) | `string` | The button that expands a modal or drawer to the whole viewport (`"Expand preview"`). |
+| `FileKind` (init) | `Func<FilePreviewKind, string>` | The kind of a file in the header of the preview, and in the type row of its details when the file has no MIME type (`"PDF"`, `"Image"`, `"Office document"`). |
+| `FileSizeUnits` (init) | `IReadOnlyList<string>` | The units of a file size, for bytes, kilobytes, megabytes, gigabytes and terabytes (`B`, `KB`, `MB`, `GB`, `TB`; `o`, `Ko`, `Mo`, `Go`, `To` in French). Five units. |
 | `Fullscreen` (init) | `string` | The fullscreen button of the video player (`"Fullscreen"`). |
 | `LineCount` (init) | `Func<int, string>` | The line count of a text file (`"1 line"`, `"12 lines"`). |
 | `MarkdownPreview` (init) | `string` | The tab that shows rendered Markdown (`"Preview"`). |
@@ -723,6 +749,10 @@ A file of a `KlyFileList`: the file the preview opens, and what the row shows be
 | Method | Returns | Description |
 | :--- | :--- | :--- |
 | `static FromFile(FilePreviewFile file)` | `FileListItem` | Lists a file with nothing but its own data. |
+
+| Operator | Returns | Description |
+| :--- | :--- | :--- |
+| `implicit operator FileListItem(FilePreviewFile file)` | `FileListItem` | Lists a file with nothing but its own data, so `[new FilePreviewFile { Src = "/a.pdf" }]` is a valid list of items. |
 
 #### `FileListUi`
 
