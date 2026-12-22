@@ -91,7 +91,7 @@ No. It masks the value on screen. The real value is held by the component, and t
 
 ### Is the Markdown output sanitized?
 
-No. `MarkdownRenderer` returns HTML that the provider inserts as markup. Use a renderer that disables or sanitizes raw HTML for untrusted input.
+Not by default: `MarkdownRenderer` returns HTML that the provider inserts as markup. For Markdown your users write, set `SanitizeMarkdownHtml`, on the provider or once in `AddKlyrooDisplay(d => d.SanitizeMarkdownHtml = MarkdownHtmlSanitizer.Sanitize)`: the built-in allow-list keeps what Markdown produces and removes scripts, event handlers, styles and `javascript:` links. Keep a renderer that disables raw HTML (Markdig `DisableHtml()`) as well. See [Guides](guides.md#preview-csv-markdown-and-text-that-you-already-hold).
 
 ### How do I localize the texts or the dates?
 

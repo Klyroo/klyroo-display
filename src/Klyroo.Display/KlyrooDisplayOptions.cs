@@ -23,6 +23,13 @@ public sealed class KlyrooDisplayOptions
     /// <summary>The look of <see cref="KlyFileList"/>. Add classes in <c>AddKlyrooDisplay</c>.</summary>
     public ComponentTheme FileList { get; } = DisplayThemes.FileList();
 
+    /// <summary>
+    /// Opt-in: cleans the HTML the <c>MarkdownRenderer</c> of every <see cref="KlyFilePreviewProvider"/> produces before it is rendered, unless the provider sets its own
+    /// <c>SanitizeMarkdownHtml</c>. Recommended whenever the Markdown files come from your users: <c>d.SanitizeMarkdownHtml = MarkdownHtmlSanitizer.Sanitize;</c>, or a full
+    /// sanitizer such as <c>html =&gt; new Ganss.Xss.HtmlSanitizer().Sanitize(html)</c>. <see langword="null"/>, the default, renders the HTML as the renderer wrote it.
+    /// </summary>
+    public Func<string, string>? SanitizeMarkdownHtml { get; set; }
+
     private readonly object _gate = new();
     private readonly Dictionary<string, List<Func<DisplayTexts, DisplayTexts>>> _changes = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, DisplayTexts> _resolved = new(StringComparer.OrdinalIgnoreCase);

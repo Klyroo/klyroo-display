@@ -264,8 +264,28 @@
     /// <summary>Content rendered before the overlay. Use it to wrap your layout, or leave it empty and place the provider next to it.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>Converts the Markdown of a file to HTML. The result is rendered as markup without sanitizing, so use a renderer that escapes untrusted input. When <see langword="null"/>, Markdown files are shown as source.</summary>
+    /// <summary>
+    /// Converts the Markdown of a file to HTML. When <see langword="null"/>, Markdown files are shown as source. The result is rendered as markup, after
+    /// <see cref="SanitizeMarkdownHtml"/> (or <see cref="KlyrooDisplayOptions.SanitizeMarkdownHtml"/>) when one is set and as it is otherwise: for files your users upload, set
+    /// one, or use a renderer that escapes the HTML of its input (Markdig with <c>DisableHtml()</c>).
+    /// </summary>
     [Parameter] public Func<string, string>? MarkdownRenderer { get; set; }
+
+    /// <summary>
+    /// Opt-in: cleans the HTML of <see cref="MarkdownRenderer"/> before it is rendered, so a Markdown file with raw HTML in it (a <c>&lt;script&gt;</c>, an <c>onerror</c>
+    /// handler, a <c>javascript:</c> link) cannot run script in the page. <see cref="MarkdownHtmlSanitizer.Sanitize"/> is the built-in allow-list for Markdown output:
+    /// <c>SanitizeMarkdownHtml="MarkdownHtmlSanitizer.Sanitize"</c>; plug a full sanitizer (Ganss.Xss <c>HtmlSanitizer</c>) for richer HTML. It replaces
+    /// <see cref="KlyrooDisplayOptions.SanitizeMarkdownHtml"/> for this provider. <see langword="null"/>, the default, keeps the options' one, or none.
+    /// </summary>
+    [Parameter] public Func<string, string>? SanitizeMarkdownHtml { get; set; }
+
+    // The HTML of a Markdown file as it is rendered: through the sanitizer of the provider, else of the options, else as the renderer wrote it.
+    private string MarkdownHtml(string raw)
+    {
+        var html = MarkdownRenderer!(raw);
+        var sanitize = SanitizeMarkdownHtml ?? Options.Extension<KlyrooDisplayOptions>().SanitizeMarkdownHtml;
+        return sanitize is null ? html : sanitize(html);
+    }
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -505,7 +525,7 @@
             @if (hasHook && !_markdownSource)
             {
                 <div class="prose max-w-none flex-1 overflow-auto rounded-(--klyroo-radius) border border-(--klyroo-border) p-4 text-sm" data-slot="markdown-html">
-                    @((MarkupString)MarkdownRenderer!(raw))
+                    @((MarkupString)MarkdownHtml(raw))
                 </div>
             }
             else

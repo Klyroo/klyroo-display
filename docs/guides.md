@@ -185,7 +185,15 @@ Goal: preview an export without serving it as a file.
 
 CSV, Markdown and text files render from `Content`, and the provider never downloads `Src` for them: without `Content` they show an empty table or an empty block. `Src` still serves the download link, so keep it meaningful.
 
-Markdown is shown as source unless you give the provider a `MarkdownRenderer`, and then the user gets a Preview and a Source tab. The renderer's output is inserted as markup without sanitizing. The example uses Markdig with `DisableHtml()` so that raw HTML in the file is not passed through. Use a configuration like it for any Markdown you did not write.
+Markdown is shown as source unless you give the provider a `MarkdownRenderer`, and then the user gets a Preview and a Source tab. The renderer's output is inserted as markup. The example uses Markdig with `DisableHtml()` so that raw HTML in the file is not passed through.
+
+When the files come from your users, also sanitize the output: a renderer that keeps raw HTML, an extension that writes attributes, or a link to `javascript:` would otherwise run script in your page. Set `SanitizeMarkdownHtml` on the provider, or once for the app in the options:
+
+```csharp
+builder.Services.AddKlyrooDisplay(d => d.SanitizeMarkdownHtml = MarkdownHtmlSanitizer.Sanitize);
+```
+
+`MarkdownHtmlSanitizer.Sanitize` is the built-in allow-list for Markdown output: it keeps headings, paragraphs, lists, task list checkboxes (always disabled), links and images with a safe address (relative, `http`, `https`, `mailto`, raster `data:image`), emphasis, code with its `language-*` class, quotes and tables, and drops everything else: `script`, `style`, `iframe`, `svg` and the other active elements with their content, event handlers, `style`, `id` and `class` attributes, `javascript:` and `data:text/html` addresses, comments. Every text and value is escaped again, and unclosed elements are closed. For richer HTML (inline styles, classes of your own), plug a full sanitizer instead: `d.SanitizeMarkdownHtml = html => new Ganss.Xss.HtmlSanitizer().Sanitize(html)`. The parameter of a provider wins over the options; without either, nothing changes and the HTML is inserted as the renderer wrote it.
 
 The CSV table shows the first 1,000 rows, then says so in its footer.
 
