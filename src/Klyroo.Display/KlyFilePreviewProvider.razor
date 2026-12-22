@@ -34,8 +34,8 @@
                 </div>
             }
 
-            @* Header *@
-            <header class="flex flex-wrap items-center justify-between gap-2 border-b border-(--klyroo-border) px-4 py-2.5" data-slot="file-preview-header">
+            @* Header. A div, not a <header>: outside sectioning content that is a second banner landmark of the page (axe: landmark-no-duplicate-banner). *@
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-(--klyroo-border) px-4 py-2.5" data-slot="file-preview-header">
                 <div class="flex min-w-0 items-center gap-2.5">
                     <span class="inline-flex h-7 min-w-8 shrink-0 items-center justify-center rounded-(--klyroo-radius) bg-(--klyroo-bg-muted) px-1.5 text-[10px] font-bold uppercase text-(--klyroo-text-highlighted)"
                           data-slot="file-preview-ext">
@@ -166,7 +166,7 @@
                         ✕
                     </button>
                 </div>
-            </header>
+            </div>
 
             @* Rendition banner *@
             @if (current.Rendition is not null)

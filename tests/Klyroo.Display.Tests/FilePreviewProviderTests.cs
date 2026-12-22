@@ -41,6 +41,20 @@ public sealed class FilePreviewProviderTests : BunitContext
     }
 
     [Fact]
+    public void The_header_of_the_preview_is_not_a_second_banner_of_the_page()
+    {
+        var (provider, service) = RenderProvider();
+
+        service.Open(new FilePreviewFile { Src = "/files/notes.md" });
+        provider.Render();
+
+        // A <header> outside an article, aside, main, nav or section is the banner landmark: the page has its own.
+        Assert.Empty(provider.FindAll("header"));
+        Assert.Empty(provider.FindAll("[role=banner]"));
+        Assert.Equal("DIV", provider.Find("[data-slot=file-preview-header]").TagName);
+    }
+
+    [Fact]
     public void Opening_the_preview_moves_the_focus_into_the_dialog_once()
     {
         var (provider, service) = RenderProvider();
