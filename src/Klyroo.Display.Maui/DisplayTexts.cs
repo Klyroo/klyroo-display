@@ -123,6 +123,24 @@ public sealed record DisplayTexts
     /// <summary>The close button of the preview (<c>"Close preview"</c>).</summary>
     public string ClosePreview { get; init; } = "Close preview";
 
+    /// <summary>The units of a file size, for bytes, kilobytes, megabytes, gigabytes and terabytes (<c>B</c>, <c>KB</c>, <c>MB</c>, <c>GB</c>, <c>TB</c>; <c>o</c>, <c>Ko</c>, <c>Mo</c>, <c>Go</c>, <c>To</c> in French). Five units, as in the Blazor texts.</summary>
+    public IReadOnlyList<string> FileSizeUnits { get; init; } = ["B", "KB", "MB", "GB", "TB"];
+
+    /// <summary>The kind of a file in the line under the title of the preview, and in the type row of its details when the file has no MIME type (<c>"PDF"</c>, <c>"Image"</c>, <c>"Office document"</c>).</summary>
+    public Func<FilePreviewKind, string> FileKind { get; init; } = kind => kind switch
+    {
+        FilePreviewKind.Pdf => "PDF",
+        FilePreviewKind.Image => "Image",
+        FilePreviewKind.Video => "Video",
+        FilePreviewKind.Audio => "Audio",
+        FilePreviewKind.Csv => "CSV",
+        FilePreviewKind.Markdown => "Markdown",
+        FilePreviewKind.Text => "Text",
+        FilePreviewKind.Office => "Office document",
+        FilePreviewKind.Archive => "Archive",
+        _ => "File",
+    };
+
     /// <summary>The notice above a rendition, given the kind of the original file (<c>"Converted preview · The original is a Office file."</c>).</summary>
     public Func<string, string> ConvertedPreview { get; init; } = kind => $"Converted preview · The original is a {kind} file.";
 
@@ -149,6 +167,9 @@ public sealed record DisplayTexts
 
     /// <summary>The notice of a CSV table cut to its first rows, given the number of rows shown (<c>"Showing first 1,000 rows"</c>).</summary>
     public Func<int, string> CsvTruncated { get; init; } = n => $"Showing first {n.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} rows";
+
+    /// <summary>The notice of a CSV table cut to its first columns, given the number of columns shown and the number in the file (<c>"Showing first 50 of 120 columns"</c>).</summary>
+    public Func<int, int, string> CsvColumnsTruncated { get; init; } = (shown, total) => $"Showing first {shown} of {total.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} columns";
 
     /// <summary>The tab that shows rendered Markdown (<c>"Preview"</c>).</summary>
     public string MarkdownPreview { get; init; } = "Preview";

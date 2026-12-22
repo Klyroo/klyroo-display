@@ -35,6 +35,8 @@ All notable changes to this project are documented in this file. The format is b
 - The emphasised lines of `KlyCodeBlock` (`HighlightLines`) are filled with a tint of the primary color, visible in light mode where the neutral fill was almost the color of the block.
 - `KlyFilePreviewProvider` traps Tab and Shift+Tab inside its dialog and returns the focus to the element that had it before the overlay opened, the way `KlyModal` does. Before, Tab walked out into the page behind the overlay and closing left the focus on the page body.
 
+- Klyroo.Display.Maui gets the fixes of the Blazor controls: `KlySecretBlock` masks a new `Value` again after a reveal; the download button and the actions of the preview and of the players refuse `javascript:`, `vbscript:` and non-media `data:` addresses; the CSV stage draws at most 50 columns, with a notice (`DisplayTexts.CsvColumnsTruncated`); file sizes use the new `DisplayTexts.FileSizeUnits`, and the line under the title and the type in the details name the kind with the new `DisplayTexts.FileKind` (`PDF`, `Office document`, `File` where it showed the enum name `Pdf`, `Office`, `Other`), with the separators and the short date of the current culture instead of the invariant ones. Media keys are not ported: the native players have no keyboard handling.
+
 ### Added
 
 - `DisplayTexts.FileSizeUnits` and `FilePreviewService.FormatFileSize(bytes, culture, units)`: file sizes are written with the units of the locale (`2,5 Ko` in French, `2,5 КБ` in Russian) in `KlyFileList` and in the header and details of `KlyFilePreviewProvider`. The details panel used the invariant culture for the size; it now uses the culture of the page, like the header.

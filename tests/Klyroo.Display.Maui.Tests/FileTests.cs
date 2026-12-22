@@ -792,8 +792,8 @@ public class FileTests
     {
         var file = new FilePreviewFile { Src = "/a.pdf", Size = 1_572_864, UpdatedAt = new DateTimeOffset(2026, 1, 9, 0, 0, 0, TimeSpan.Zero) };
 
-        Assert.Equal("Pdf · 1.5 MB · 2026-01-09", KlyFilePreviewProvider.MetaLine(file));
-        Assert.Equal("Other", KlyFilePreviewProvider.MetaLine(File("/a.zzz")));
+        Assert.Equal("PDF · 1.5 MB · 01/09/2026", KlyFilePreviewProvider.MetaLine(file, CultureInfo.InvariantCulture));
+        Assert.Equal("File", KlyFilePreviewProvider.MetaLine(File("/a.zzz")));
     }
 
     [Fact]
