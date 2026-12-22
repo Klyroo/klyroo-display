@@ -91,7 +91,11 @@ No. It masks the value on screen. The real value is held by the component, and t
 
 ### Is the Markdown output sanitized?
 
-Not by default: `MarkdownRenderer` returns HTML that the provider inserts as markup. For Markdown your users write, set `SanitizeMarkdownHtml`, on the provider or once in `AddKlyrooDisplay(d => d.SanitizeMarkdownHtml = MarkdownHtmlSanitizer.Sanitize)`: the built-in allow-list keeps what Markdown produces and removes scripts, event handlers, styles and `javascript:` links. Keep a renderer that disables raw HTML (Markdig `DisableHtml()`) as well. See [Guides](guides.md#preview-csv-markdown-and-text-that-you-already-hold).
+Not by default: `MarkdownRenderer` returns HTML that the provider inserts as markup. For Markdown your users write, set `SanitizeMarkdownHtml`, on the provider or once in `AddKlyrooDisplay(d => d.SanitizeMarkdownHtml = MarkdownHtmlSanitizer.Sanitize)`: the built-in allow-list keeps what Markdown produces and removes scripts, event handlers, styles and `javascript:` links. Keep a renderer that disables raw HTML (Markdig `DisableHtml()`) as well. See [Display untrusted files](guides.md#display-untrusted-files).
+
+### Is the PDF preview safe for files my users upload?
+
+The frame of a PDF sends no referrer and gets no camera, microphone, location or screen capture, but it is not sandboxed, because the PDF viewer of Chrome refuses a sandboxed frame. It shows whatever `Src` returns, so the safety comes from how you serve the file: from another origin than your app, as `application/pdf` with `X-Content-Type-Options: nosniff`, and with `Content-Security-Policy: sandbox`, which the viewers accept. `PdfFrame` (on the provider, or `KlyrooDisplayOptions.PdfFrame`) changes the attributes of the frame. See [Display untrusted files](guides.md#display-untrusted-files).
 
 ### How do I localize the texts or the dates?
 

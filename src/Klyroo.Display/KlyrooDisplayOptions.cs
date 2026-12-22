@@ -30,6 +30,13 @@ public sealed class KlyrooDisplayOptions
     /// </summary>
     public Func<string, string>? SanitizeMarkdownHtml { get; set; }
 
+    /// <summary>
+    /// The attributes of the <c>iframe</c> in which every <see cref="KlyFilePreviewProvider"/> shows a PDF, unless the provider sets its own <c>PdfFrame</c>:
+    /// <c>referrerpolicy="no-referrer"</c> and an <c>allow</c> attribute that takes the camera, the microphone, the location and screen capture away from the
+    /// frame, and no <c>sandbox</c>, which the PDF viewer of Chrome refuses. Change them in <c>AddKlyrooDisplay</c>: <c>d.PdfFrame.ReferrerPolicy = null;</c>.
+    /// </summary>
+    public PdfFrameOptions PdfFrame { get; set; } = new();
+
     private readonly object _gate = new();
     private readonly Dictionary<string, List<Func<DisplayTexts, DisplayTexts>>> _changes = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, DisplayTexts> _resolved = new(StringComparer.OrdinalIgnoreCase);

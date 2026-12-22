@@ -279,6 +279,12 @@
     /// </summary>
     [Parameter] public Func<string, string>? SanitizeMarkdownHtml { get; set; }
 
+    /// <summary>
+    /// The attributes of the <c>iframe</c> that shows a PDF (<c>sandbox</c>, <c>referrerpolicy</c>, <c>allow</c>), for this provider. <see langword="null"/>, the
+    /// default, uses <see cref="KlyrooDisplayOptions.PdfFrame"/>. See <see cref="PdfFrameOptions"/> for what each one does to the PDF viewers of the browsers.
+    /// </summary>
+    [Parameter] public PdfFrameOptions? PdfFrame { get; set; }
+
     // The HTML of a Markdown file as it is rendered: through the sanitizer of the provider, else of the options, else as the renderer wrote it.
     private string MarkdownHtml(string raw)
     {
@@ -407,7 +413,9 @@
             }
             @if (!string.IsNullOrEmpty(pdfSrc))
             {
-                <iframe src="@pdfSrc" title="@fileName" class="h-full w-full rounded-(--klyroo-radius) border border-(--klyroo-border)"></iframe>
+                var frame = PdfFrame ?? Options.Extension<KlyrooDisplayOptions>().PdfFrame;
+                <iframe src="@pdfSrc" title="@(string.IsNullOrWhiteSpace(fileName) ? "PDF" : fileName)" referrerpolicy="@frame.ReferrerPolicy" allow="@frame.Allow" sandbox="@frame.Sandbox"
+                        class="h-full w-full rounded-(--klyroo-radius) border border-(--klyroo-border)"></iframe>
             }
             else
             {
