@@ -86,6 +86,30 @@ FilePreviewService.Open and OpenGallery only change state, and nothing appears u
 }
 ```
 
+### Markdown with raw HTML
+
+The provider of this site renders Markdown with Markdig, whose default pipeline keeps the raw HTML of a file, and cleans the result with SanitizeMarkdownHtml="MarkdownHtmlSanitizer.Sanitize". The file of this example is what a user could upload: an image whose onerror handler calls alert and a javascript: link. The preview keeps the heading, the bold text and the https link, drops the handler and keeps the text of the javascript: link without its address.
+
+```razor demo="MarkdownSanitizeExample"
+@inject FilePreviewService Preview
+
+<div class="flex flex-wrap gap-2" data-testid="display-markdown-sanitize">
+    <KlyButton Label="Preview an uploaded file" OnClick="Open" data-testid="display-markdown-open" />
+</div>
+
+@code {
+    // Markdown a user uploaded, with raw HTML and a javascript: link: the renderer of this site keeps raw HTML, SanitizeMarkdownHtml cleans it.
+    private static readonly FilePreviewFile _upload = new()
+    {
+        Src = "/files/upload.md",
+        Name = "upload.md",
+        Content = "# Uploaded notes\n\nThe **budget** is approved.\n\n<img src=x onerror=alert('img')>\n\nRead [the details](javascript:alert('link')) or [the policy](https://example.com/policy).",
+    };
+
+    private void Open() => Preview.Open(_upload);
+}
+```
+
 ## API
 
 ### `KlyFileList`
