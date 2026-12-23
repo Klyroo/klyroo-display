@@ -379,7 +379,7 @@ The `kind` of a `VideoPlayerTrack`.
 
 ## Klyroo.Display
 
-Components (6) · Static classes and extensions (2) · Classes (1) · Records (5)
+Components (6) · Static classes and extensions (2) · Classes (2) · Records (5)
 
 ### Components
 
@@ -488,6 +488,7 @@ Renders the file preview overlay that `FilePreviewService` opens: a dialog, draw
 | :--- | :--- | :--- |
 | `ChildContent` | `RenderFragment?` | Content rendered before the overlay. Use it to wrap your layout, or leave it empty and place the provider next to it. |
 | `MarkdownRenderer` | `Func<string, string>?` | Converts the Markdown of a file to HTML. When `null`, Markdown files are shown as source. The result is rendered as markup, after `KlyFilePreviewProvider.SanitizeMarkdownHtml` (or the one of `KlyrooDisplayOptions`) when one is set and as it is otherwise: for files your users upload, set one, or use a renderer that escapes the HTML of its input (Markdig with `DisableHtml()`). |
+| `PdfFrame` | `PdfFrameOptions?` | The attributes of the `iframe` that shows a PDF (`sandbox`, `referrerpolicy`, `allow`), for this provider. `null`, the default, uses `KlyrooDisplayOptions.PdfFrame`. See `PdfFrameOptions` for what each one does to the PDF viewers of the browsers. |
 | `SanitizeMarkdownHtml` | `Func<string, string>?` | Opt-in: cleans the HTML of `KlyFilePreviewProvider.MarkdownRenderer` before it is rendered, so a Markdown file with raw HTML in it (a `<script>`, an `onerror` handler, a `javascript:` link) cannot run script in the page. `MarkdownHtmlSanitizer.Sanitize` is the built-in allow-list for Markdown output: `SanitizeMarkdownHtml="MarkdownHtmlSanitizer.Sanitize"`; plug a full sanitizer (Ganss.Xss `HtmlSanitizer`) for richer HTML. It replaces the one of `KlyrooDisplayOptions` for this provider. `null`, the default, keeps the options' one, or none. |
 
 Also accepts the parameters of `KlyComponentBase`.
@@ -625,12 +626,29 @@ Configuration of Klyroo.Display: the built-in texts of each locale. It is an ext
 | :--- | :--- | :--- |
 | `CodeBlock` | `ComponentTheme` | The look of `KlyCodeBlock`: its slots (`root`, `pre`, `line`, the `token*` colors...) with their default classes. Add classes in `AddKlyrooDisplay`. |
 | `FileList` | `ComponentTheme` | The look of `KlyFileList`. Add classes in `AddKlyrooDisplay`. |
+| `PdfFrame` (get, set) | `PdfFrameOptions` | The attributes of the `iframe` in which every `KlyFilePreviewProvider` shows a PDF, unless the provider sets its own `PdfFrame`: `referrerpolicy="no-referrer"` and an `allow` attribute that takes the camera, the microphone, the location and screen capture away from the frame, and no `sandbox`, which the PDF viewer of Chrome refuses. Change them in `AddKlyrooDisplay`: `d.PdfFrame.ReferrerPolicy = null;`. |
 | `SanitizeMarkdownHtml` (get, set) | `Func<string, string>?` | Opt-in: cleans the HTML the `MarkdownRenderer` of every `KlyFilePreviewProvider` produces before it is rendered, unless the provider sets its own `SanitizeMarkdownHtml`. Recommended whenever the Markdown files come from your users: `d.SanitizeMarkdownHtml = MarkdownHtmlSanitizer.Sanitize;`, or a full sanitizer such as `html => new Ganss.Xss.HtmlSanitizer().Sanitize(html)`. `null`, the default, renders the HTML as the renderer wrote it. |
 | `SecretBlock` | `ComponentTheme` | The look of `KlySecretBlock`. Add classes in `AddKlyrooDisplay`. |
 
 | Method | Returns | Description |
 | :--- | :--- | :--- |
 | `Texts(string localeCode, Func<DisplayTexts, DisplayTexts> change)` | `KlyrooDisplayOptions` | Changes the texts of a locale, like `KlyLocales.Extend` does for Klyroo.UI: `change` receives the set the locale resolves to and returns the one to use, usually `t => t with { ... }`. `localeCode` is a code of `KlyLocales.All` ("fr"), or the code of a locale you added ("en-AU", "tlh"): a locale without a set of its own starts from the set `KlyLocales.ResolveCode` picks for it, then its changes apply. The texts become read-only the first time a component resolves one. |
+
+#### `PdfFrameOptions`
+
+`Klyroo.Display` · class
+
+The attributes of the `iframe` in which `KlyFilePreviewProvider` shows a PDF with the built-in viewer of the browser. Set them for the whole app in `KlyrooDisplayOptions.PdfFrame` or for one provider with its `PdfFrame` parameter. A `null` value leaves its attribute out. The defaults keep the viewers of Chrome and Firefox working; the guide "Display untrusted files" says what else makes a user's file safe to show, most of it on the server that sends the file.
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `const DefaultAllow = "camera 'none'; microphone 'none'; geolocation 'none'; display-capture 'none'"` | `string` | The `allow` attribute of the defaults: no camera, microphone, location or screen capture for what the frame loads. |
+
+| Property | Type | Description |
+| :--- | :--- | :--- |
+| `Allow` (get, set) | `string?` | The `allow` attribute (a permissions policy): `PdfFrameOptions.DefaultAllow` by default, which the PDF viewers do not use. It matters for a file served from the origin of your app, whose frame would otherwise get the permissions of your page. `null` leaves the attribute out. |
+| `ReferrerPolicy` (get, set) | `string?` | The `referrerpolicy` attribute: `no-referrer` by default, so the request for the file does not tell the file host the address of the page (which can hold identifiers). Set `null` for the policy of the page when the file host checks the `Referer` header (hotlink protection). |
+| `Sandbox` (get, set) | `string?` | The `sandbox` attribute: `null`, the default, for none. A sandboxed frame keeps a document that is not a PDF (an HTML file sent under a `.pdf` name) from running script with the rights of your page, but the PDF viewer of Chrome refuses any sandboxed frame, whatever the flags ("This page has been blocked by Chrome"), and the one of Firefox needs at least `allow-scripts allow-same-origin`, which gives a file of your own origin its rights back. Set it when `FilePreviewFile.Src` is a viewer page of your own (a pdf.js viewer on another origin), or when you accept that those browsers show no preview; otherwise send the file with `Content-Security-Policy: sandbox`, which the viewers accept. |
 
 ### Records
 
