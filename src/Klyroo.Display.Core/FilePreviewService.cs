@@ -343,20 +343,41 @@ public sealed partial class FilePreviewService
         return "—";
     }
 
-    /// <summary>Formats a byte count with binary steps of 1024 and the units <c>B</c>, <c>KB</c>, <c>MB</c> and <c>GB</c>. Values under 10 keep one decimal.</summary>
+    /// <summary>Formats a byte count with binary steps of 1024 and the units <c>B</c>, <c>KB</c>, <c>MB</c>, <c>GB</c> and <c>TB</c>. Values under 10 keep one decimal. The unit is chosen after rounding, so a size just under 1 MB is <c>1.0 MB</c>, not <c>1024 KB</c>.</summary>
     /// <param name="bytes">The size in bytes.</param>
     /// <param name="culture">The culture used for the decimal separator, or <see langword="null"/> for the invariant culture.</param>
     /// <returns>For example <c>"512 B"</c>, <c>"2.5 KB"</c> or <c>"150 KB"</c>.</returns>
-    public static string FormatFileSize(long bytes, CultureInfo? culture = null)
+    public static string FormatFileSize(long bytes, CultureInfo? culture = null) =>
+        FormatFileSize(bytes, culture, DefaultSizeUnits);
+
+    private static readonly string[] DefaultSizeUnits = ["B", "KB", "MB", "GB", "TB"];
+
+    /// <summary>Formats a byte count like <see cref="FormatFileSize(long, CultureInfo?)"/>, with the units of a language: <c>o</c>, <c>Ko</c>, <c>Mo</c>, <c>Go</c>, <c>To</c> in French. The components pass the <c>FileSizeUnits</c> of their locale.</summary>
+    /// <param name="bytes">The size in bytes.</param>
+    /// <param name="culture">The culture used for the decimal separator, or <see langword="null"/> for the invariant culture.</param>
+    /// <param name="units">The five units, for bytes, kilobytes, megabytes, gigabytes and terabytes.</param>
+    /// <returns>For example <c>"512 o"</c> or <c>"2,5 Ko"</c>.</returns>
+    /// <exception cref="ArgumentException"><paramref name="units"/> does not hold five units.</exception>
+    public static string FormatFileSize(long bytes, CultureInfo? culture, IReadOnlyList<string> units)
     {
+        ArgumentNullException.ThrowIfNull(units);
+        if (units.Count != 5) throw new ArgumentException("Give the five units: bytes, kilobytes, megabytes, gigabytes and terabytes.", nameof(units));
         var c = culture ?? CultureInfo.InvariantCulture;
-        if (bytes < 1024) return string.Create(c, $"{bytes} B");
-        var kb = bytes / 1024.0;
-        if (kb < 1024) return kb < 10 ? kb.ToString("0.0", c) + " KB" : Math.Round(kb).ToString("0", c) + " KB";
-        var mb = kb / 1024.0;
-        if (mb < 1024) return mb < 10 ? mb.ToString("0.0", c) + " MB" : Math.Round(mb).ToString("0", c) + " MB";
-        var gb = mb / 1024.0;
-        return gb < 10 ? gb.ToString("0.0", c) + " GB" : Math.Round(gb).ToString("0", c) + " GB";
+        if (bytes < 1024) return bytes.ToString(c) + " " + units[0];
+        var size = bytes / 1024.0;
+        var unit = 0;
+        while (true)
+        {
+            // Rounded as it is written: 9.96 is 10, written without a decimal, and 1023.6 is 1024, written in the next unit.
+            var rounded = size < 10 ? Math.Round(size, 1, MidpointRounding.AwayFromZero) : Math.Round(size, MidpointRounding.AwayFromZero);
+            if (rounded >= 1024 && unit < 3)
+            {
+                size /= 1024;
+                unit++;
+                continue;
+            }
+            return (rounded < 10 ? rounded.ToString("0.0", c) : rounded.ToString("0", c)) + " " + units[unit + 1];
+        }
     }
 
     /// <summary>

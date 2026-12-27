@@ -163,7 +163,7 @@ A value that is masked until the user reveals it, such as an API key or a token,
 | `Copy` | `bool` | `true` | Whether the block shows a copy button, which copies the whole secret even while it is masked ( true by default). The Reveal and copy buttons need an interactive render mode. |
 | `Label` | `string` |  | The label above the value. Without it, the localized "Secret". |
 | `Ui` | `SecretBlockUi` |  | Per-instance class overrides of the slots of the block, see SecretBlockUi . They are merged after the theme, and Class wins on the root slot. |
-| `Value` | `string` |  | The secret, such as an API key or a token. While it is masked it is not written to the page at all, only its last VisibleChars characters are. |
+| `Value` | `string` |  | The secret, such as an API key or a token. While it is masked it is not written to the page at all, only its last VisibleChars characters are. A new value is masked again, even when the previous one was revealed. |
 | `VisibleChars` | `int` | `4` | The number of trailing characters left visible while the value is masked ( 4 by default). A longer value shows eight bullets followed by those characters. A value that is not longer than this number is fully masked, so a short secret is never shown whole. |
 
 #### Ui slots

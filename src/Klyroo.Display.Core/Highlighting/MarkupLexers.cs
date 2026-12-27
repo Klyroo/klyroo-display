@@ -261,8 +261,27 @@ internal sealed class CssLexer(string source, int start, int end, TokenWriter wr
         return i > Pos + 1 && At(SkipBlanks(i)) == ':';
     }
 
-    // The first of { ; } outside parentheses, strings and comments, within a bounded distance.
+    // The characters FindTerminator has read on this thread, for the tests that check it reads each character about once.
+    [ThreadStatic]
+    internal static long ScannedAhead;
+
+    // The last look-ahead of FindTerminator. The lexer can end a statement inside it (at a ';' within parentheses, say): the next
+    // statement then reuses its answer instead of reading the same characters again, so the look-aheads never overlap.
+    private int _scanFrom = -1;
+    private int _scanStop = -1;
+    private char _scanResult;
+
     private char FindTerminator(int from)
+    {
+        if (from > _scanFrom && from < _scanStop) return _scanResult;
+        _scanResult = ScanForTerminator(from, out _scanStop);
+        _scanFrom = from;
+        ScannedAhead += _scanStop - from;
+        return _scanResult;
+    }
+
+    // The first of { ; } outside parentheses, strings and comments, within a bounded distance; stop is where the reading ended.
+    private char ScanForTerminator(int from, out int stop)
     {
         var depth = 0;
         var limit = Math.Min(End, from + 1000);
@@ -281,7 +300,11 @@ internal sealed class CssLexer(string source, int start, int end, TokenWriter wr
             else if (c == '/' && At(i + 1) == '*')
             {
                 var close = Slice(i + 2, End).IndexOf("*/", StringComparison.Ordinal);
-                if (close < 0) return '\0';
+                if (close < 0)
+                {
+                    stop = End;
+                    return '\0';
+                }
                 i += close + 3;
             }
             else if (c == '/' && At(i + 1) == '/' && dialect != CssDialect.Css)
@@ -303,9 +326,11 @@ internal sealed class CssLexer(string source, int start, int end, TokenWriter wr
             }
             else if (depth == 0 && c is '{' or ';' or '}')
             {
+                stop = i;
                 return c;
             }
         }
+        stop = limit;
         return '\0';
     }
 

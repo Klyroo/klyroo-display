@@ -212,12 +212,19 @@ public class KlyFilePreviewProvider : ContentView
 
     private static string FileName(FilePreviewFile file) => file.Name ?? FilePreviewService.FileNameFromUrl(file.Src);
 
-    /// <summary>The line under the title: the kind, the size and the date of the file, as the header of the Blazor preview shows them.</summary>
-    internal static string MetaLine(FilePreviewFile file)
+    /// <summary>
+    /// The line under the title: the kind, the size and the date of the file, as the header of the Blazor preview shows them, in the words of <see cref="DisplayTexts.Current"/>
+    /// (<see cref="DisplayTexts.FileKind"/>, <see cref="DisplayTexts.FileSizeUnits"/>) and with the separators and the short date of the culture.
+    /// </summary>
+    /// <param name="file">The file.</param>
+    /// <param name="culture">The culture of the numbers and the date: the current culture when <see langword="null"/>.</param>
+    internal static string MetaLine(FilePreviewFile file, CultureInfo? culture = null)
     {
-        var parts = new List<string> { FilePreviewService.DetectKind(file.Rendition ?? file).ToString() };
-        if (file.Size is { } size) parts.Add(FilePreviewService.FormatFileSize(size, CultureInfo.InvariantCulture));
-        if (file.UpdatedAt is { } updated) parts.Add(updated.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        var texts = DisplayTexts.Current;
+        var c = culture ?? CultureInfo.CurrentCulture;
+        var parts = new List<string> { texts.FileKind(FilePreviewService.DetectKind(file.Rendition ?? file)) };
+        if (file.Size is { } size) parts.Add(FilePreviewService.FormatFileSize(size, c, texts.FileSizeUnits));
+        if (file.UpdatedAt is { } updated) parts.Add(updated.ToString("d", c));
         return string.Join(" · ", parts);
     }
 
@@ -346,8 +353,8 @@ public class KlyFilePreviewProvider : ContentView
         SemanticProperties.SetHeadingLevel(heading, SemanticHeadingLevel.Level2);
         stack.Add(heading);
         stack.Add(DetailRow(texts.DetailName, name));
-        stack.Add(DetailRow(texts.DetailType, file.Mime ?? kind.ToString()));
-        if (file.Size is { } size) stack.Add(DetailRow(texts.DetailSize, FilePreviewService.FormatFileSize(size, CultureInfo.InvariantCulture)));
+        stack.Add(DetailRow(texts.DetailType, file.Mime ?? texts.FileKind(kind)));
+        if (file.Size is { } size) stack.Add(DetailRow(texts.DetailSize, FilePreviewService.FormatFileSize(size, CultureInfo.CurrentCulture, texts.FileSizeUnits)));
         if (file.Details is { Count: > 0 } extra)
         {
             foreach (var detail in extra) stack.Add(DetailRow(detail.Label, detail.Value));
@@ -475,13 +482,17 @@ public class KlyFilePreviewProvider : ContentView
         }
     }
 
+    /// <summary>The columns of a CSV table the stage draws at most, as in the Blazor preview: every cell is a native view, and a wide file would otherwise build thousands of them.</summary>
+    internal const int MaxCsvColumns = 50;
+
     private View CsvStage(FilePreviewFile file, string name)
     {
         var texts = DisplayTexts.Current;
         var parsed = FilePreviewService.ParseCsv(file.Content, name, Math.Max(1, CsvMaxRows));
+        var columns = Math.Min(parsed.Headers.Count, MaxCsvColumns);
         var grid = new Grid { ColumnSpacing = 0, RowSpacing = 0 };
         grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
-        foreach (var _ in parsed.Headers) grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+        for (var c = 0; c < columns; c++) grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
         grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
 
         Label Cell(string text, bool header, bool end, bool muted)
@@ -494,7 +505,7 @@ public class KlyFilePreviewProvider : ContentView
         }
 
         grid.Add(Cell("#", header: true, end: true, muted: true), 0, 0);
-        for (var c = 0; c < parsed.Headers.Count; c++)
+        for (var c = 0; c < columns; c++)
         {
             var numeric = c < parsed.NumericColumns.Count && parsed.NumericColumns[c];
             grid.Add(Cell(parsed.Headers[c], header: true, end: numeric, muted: true), c + 1, 0);
@@ -504,7 +515,7 @@ public class KlyFilePreviewProvider : ContentView
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             var row = parsed.Rows[r];
             grid.Add(Cell((r + 1).ToString(CultureInfo.InvariantCulture), header: false, end: true, muted: true), 0, r + 1);
-            for (var c = 0; c < parsed.Headers.Count; c++)
+            for (var c = 0; c < columns; c++)
             {
                 var numeric = c < parsed.NumericColumns.Count && parsed.NumericColumns[c];
                 grid.Add(Cell(c < row.Count ? row[c] : "", header: false, end: numeric, muted: false), c + 1, r + 1);
@@ -518,6 +529,12 @@ public class KlyFilePreviewProvider : ContentView
         var summary = DisplayUi.NewLabel(12, KlyTheme.TextMuted);
         summary.Text = texts.CsvSummary(parsed.Rows.Count, parsed.Headers.Count, parsed.Delimiter == '\t' ? "tab" : parsed.Delimiter.ToString());
         var stack = new VerticalStackLayout { Spacing = 8, Children = { table, summary } };
+        if (columns < parsed.Headers.Count)
+        {
+            var cut = DisplayUi.NewLabel(12, KlyTheme.TextMuted);
+            cut.Text = texts.CsvColumnsTruncated(columns, parsed.Headers.Count);
+            stack.Add(cut);
+        }
         if (parsed.Truncated)
         {
             var truncated = DisplayUi.NewLabel(12, KlyTheme.TextMuted);

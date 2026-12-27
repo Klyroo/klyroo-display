@@ -86,6 +86,30 @@ FilePreviewService.Open and OpenGallery only change state, and nothing appears u
 }
 ```
 
+### Markdown with raw HTML
+
+The provider of this site renders Markdown with Markdig, whose default pipeline keeps the raw HTML of a file, and cleans the result with SanitizeMarkdownHtml="MarkdownHtmlSanitizer.Sanitize". The file of this example is what a user could upload: an image whose onerror handler calls alert and a javascript: link. The preview keeps the heading, the bold text and the https link, drops the handler and keeps the text of the javascript: link without its address.
+
+```razor demo="MarkdownSanitizeExample"
+@inject FilePreviewService Preview
+
+<div class="flex flex-wrap gap-2" data-testid="display-markdown-sanitize">
+    <KlyButton Label="Preview an uploaded file" OnClick="Open" data-testid="display-markdown-open" />
+</div>
+
+@code {
+    // Markdown a user uploaded, with raw HTML and a javascript: link: the renderer of this site keeps raw HTML, SanitizeMarkdownHtml cleans it.
+    private static readonly FilePreviewFile _upload = new()
+    {
+        Src = "/files/upload.md",
+        Name = "upload.md",
+        Content = "# Uploaded notes\n\nThe **budget** is approved.\n\n<img src=x onerror=alert('img')>\n\nRead [the details](javascript:alert('link')) or [the policy](https://example.com/policy).",
+    };
+
+    private void Open() => Preview.Open(_upload);
+}
+```
+
 ## API
 
 ### `KlyFileList`
@@ -134,7 +158,9 @@ Renders the file preview overlay that FilePreviewService opens: a dialog, drawer
 | Name | Type | Description |
 | :--- | :--- | :--- |
 | `Class` | `string` | Classes added to the root element, merged last so they win over the theme. |
-| `MarkdownRenderer` | `Func<string, string>` | Converts the Markdown of a file to HTML. The result is rendered as markup without sanitizing, so use a renderer that escapes untrusted input. When null , Markdown files are shown as source. |
+| `MarkdownRenderer` | `Func<string, string>` | Converts the Markdown of a file to HTML. When null , Markdown files are shown as source. The result is rendered as markup, after SanitizeMarkdownHtml (or the one of KlyrooDisplayOptions ) when one is set and as it is otherwise: for files your users upload, set one, or use a renderer that escapes the HTML of its input (Markdig with DisableHtml() ). |
+| `PdfFrame` | `PdfFrameOptions` | The attributes of the iframe that shows a PDF ( sandbox , referrerpolicy , allow ), for this provider. null , the default, uses PdfFrame . See PdfFrameOptions for what each one does to the PDF viewers of the browsers. |
+| `SanitizeMarkdownHtml` | `Func<string, string>` | Opt-in: cleans the HTML of MarkdownRenderer before it is rendered, so a Markdown file with raw HTML in it (a &lt;script> , an onerror handler, a javascript: link) cannot run script in the page. String) is the built-in allow-list for Markdown output: SanitizeMarkdownHtml="MarkdownHtmlSanitizer.Sanitize" ; plug a full sanitizer (Ganss.Xss HtmlSanitizer ) for richer HTML. It replaces the one of KlyrooDisplayOptions for this provider. null , the default, keeps the options' one, or none. |
 
 #### Slots
 

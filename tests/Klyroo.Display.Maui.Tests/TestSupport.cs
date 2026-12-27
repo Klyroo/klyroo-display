@@ -55,7 +55,7 @@ internal static class TestSupport
     /// <summary>Runs a test body with other texts, and puts the English ones back.</summary>
     public static void WithTexts(DisplayTexts texts, Action body)
     {
-        var previous = DisplayTexts.Current;
+        var previous = DisplayTexts.Pinned;
         DisplayTexts.Current = texts;
         try
         {
@@ -63,7 +63,7 @@ internal static class TestSupport
         }
         finally
         {
-            DisplayTexts.Current = previous;
+            DisplayTexts.Pinned = previous;
         }
     }
 

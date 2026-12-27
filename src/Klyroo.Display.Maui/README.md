@@ -28,10 +28,12 @@ Without a playback, a player uses `LauncherMediaPlayback`: the play button opens
 
 ## Differences from the Blazor controls
 
-- Texts come from `DisplayTexts.Current` (English by default; replace it at startup to translate). The Blazor locale sets are not ported.
+- Texts come from `DisplayTexts.Current`: the set of the UI culture of the app in `DisplayLocales` (the 12 locales of the Blazor package, English and French reviewed by a native speaker), until you set it at startup to change a text or to pin a language.
 - No `Ui` slot overrides, no keyboard shortcuts, no picture-in-picture or fullscreen buttons, no download file name: they are web concepts.
 - `EventCallback` parameters are events (`Played`, `Paused`, `Ended`, `LimitReached`, `TimeUpdated`, `DownloadClicked`, `PlaysChanged`...); `Plays`, `Rate`, `Volume` and `Muted` are two-way bindable.
-- The preview has no PDF renderer: a PDF, an Office file, an archive or any other file offers to open the file with the platform. `MarkdownRenderer` returns a view, not HTML. A CSV file shows its first 200 rows by default (`CsvMaxRows`), because every cell is a native view. The expand button and the keyboard shortcuts are not ported; the fullscreen container uses a large modal.
+- The preview has no PDF renderer: a PDF, an Office file, an archive or any other file offers to open the file with the platform. `MarkdownRenderer` returns a view, not HTML. A CSV file shows its first 200 rows by default (`CsvMaxRows`) and its first 50 columns (with the notice `DisplayTexts.CsvColumnsTruncated`), because every cell is a native view. The expand button and the keyboard shortcuts are not ported; the fullscreen container uses a large modal.
+- The download button and the actions of the preview, and the download button of the players, never hand a `javascript:`, `vbscript:` or non-media `data:` address to the platform; paths, `file:`, `http(s):`, `mailto:` and app schemes open as before.
+- File sizes use `DisplayTexts.FileSizeUnits` and the kind of a file `DisplayTexts.FileKind`, with the separators and the short date of the current culture.
 - `KlyFileList.FileSelected` is the tap event; setting `Preview` restores the Blazor behavior of opening the gallery.
 
 ## Build

@@ -10,6 +10,7 @@ Task-oriented recipes. Each one is complete and compiled against the current cod
 - [Reveal a long file list a few files at a time](#reveal-a-long-file-list-a-few-files-at-a-time)
 - [Preview a gallery with a converted Office document](#preview-a-gallery-with-a-converted-office-document)
 - [Preview CSV, Markdown and text that you already hold](#preview-csv-markdown-and-text-that-you-already-hold)
+- [Display untrusted files](#display-untrusted-files)
 - [Limit how many times a clip can be started](#limit-how-many-times-a-clip-can-be-started)
 - [Detect file kinds and parse CSV on the server](#detect-file-kinds-and-parse-csv-on-the-server)
 - [Restyle a block](#restyle-a-block)
@@ -185,9 +186,72 @@ Goal: preview an export without serving it as a file.
 
 CSV, Markdown and text files render from `Content`, and the provider never downloads `Src` for them: without `Content` they show an empty table or an empty block. `Src` still serves the download link, so keep it meaningful.
 
-Markdown is shown as source unless you give the provider a `MarkdownRenderer`, and then the user gets a Preview and a Source tab. The renderer's output is inserted as markup without sanitizing. The example uses Markdig with `DisableHtml()` so that raw HTML in the file is not passed through. Use a configuration like it for any Markdown you did not write.
+Markdown is shown as source unless you give the provider a `MarkdownRenderer`, and then the user gets a Preview and a Source tab. The renderer's output is inserted as markup. The example uses Markdig with `DisableHtml()` so that raw HTML in the file is not passed through.
+
+When the files come from your users, also sanitize the output (see [Display untrusted files](#display-untrusted-files)): a renderer that keeps raw HTML, an extension that writes attributes, or a link to `javascript:` would otherwise run script in your page. Set `SanitizeMarkdownHtml` on the provider, or once for the app in the options:
+
+```csharp
+builder.Services.AddKlyrooDisplay(d => d.SanitizeMarkdownHtml = MarkdownHtmlSanitizer.Sanitize);
+```
+
+`MarkdownHtmlSanitizer.Sanitize` is the built-in allow-list for Markdown output: it keeps headings, paragraphs, lists, task list checkboxes (always disabled), links and images with a safe address (relative, `http`, `https`, `mailto`, raster `data:image`), emphasis, code with its `language-*` class, quotes and tables, and drops everything else: `script`, `style`, `iframe`, `svg` and the other active elements with their content, event handlers, `style`, `id` and `class` attributes, `javascript:` and `data:text/html` addresses, comments. Every text and value is escaped again, and unclosed elements are closed. For richer HTML (inline styles, classes of your own), plug a full sanitizer instead: `d.SanitizeMarkdownHtml = html => new Ganss.Xss.HtmlSanitizer().Sanitize(html)`. The parameter of a provider wins over the options; without either, nothing changes and the HTML is inserted as the renderer wrote it.
 
 The CSV table shows the first 1,000 rows, then says so in its footer.
+
+## Display untrusted files
+
+Goal: preview the files your users upload without letting one of them run script in your page.
+
+Turn on the Markdown sanitizer for the whole app, in one line:
+
+```csharp
+builder.Services.AddKlyrooDisplay(d => d.SanitizeMarkdownHtml = MarkdownHtmlSanitizer.Sanitize);
+```
+
+The `MarkdownRenderer` of a provider returns HTML that is inserted into your page as markup. A Markdown file is text a user wrote, and Markdown allows raw HTML: with a renderer that keeps it, an extension that writes attributes, or a link to `javascript:`, a `<script>`, an `onerror` handler or a click runs with the rights of your page (its cookies, its tokens, its API). The sanitizer is off by default so the HTML of existing apps does not change; turn it on as soon as one Markdown file comes from a user, and keep a renderer that drops raw HTML too (Markdig `DisableHtml()`). [Preview CSV, Markdown and text that you already hold](#preview-csv-markdown-and-text-that-you-already-hold) lists what the built-in allow-list keeps.
+
+What the provider already does, whatever the options:
+
+- Every file, poster and action address goes through `FilePreviewService.SafeUrl`, which refuses `javascript:`, `vbscript:` and `data:` addresses other than media (`data:image/svg+xml` only in an `<img>`).
+- Images are `<img>` elements, so an SVG file shows without running its script, and video and audio are `<video>` and `<audio>`.
+- CSV and text files are shown from `Content` as text, escaped by Blazor, never as markup.
+
+A PDF is shown by the built-in viewer of the browser, in an `iframe` that loads `Src`. The frame sends no `Referer` (`referrerpolicy="no-referrer"`, so the file host does not learn the address of your page) and gets no camera, microphone, location or screen capture (an `allow` attribute). It has no `sandbox`: the PDF viewer of Chrome refuses any sandboxed frame and shows "This page has been blocked by Chrome", whatever the flags, and the one of Firefox shows nothing without `allow-scripts allow-same-origin` (tested with Chrome 159 and Firefox 159). Change these attributes for the app, or for one provider with its `PdfFrame` parameter:
+
+```csharp
+builder.Services.AddKlyrooDisplay(d =>
+{
+    // Your file host checks the Referer header (hotlink protection): send the referrer the page policy allows.
+    d.PdfFrame.ReferrerPolicy = null;
+    // Src points at a pdf.js viewer page on another origin, which runs in a sandbox.
+    d.PdfFrame.Sandbox = "allow-scripts allow-same-origin";
+});
+```
+
+The frame shows whatever the address returns, so what makes a user's PDF safe is how the server sends it:
+
+- **Serve user files from another origin** than your app: a storage host, or a subdomain without your cookies (`files.example.com`). A file that is not what it claims, an HTML page uploaded as `report.pdf`, then runs in that origin and cannot reach your page, its cookies or its API.
+- **`Content-Type: application/pdf`**, from the content you checked when the file was uploaded (a PDF starts with `%PDF-`), never from the name the user gave it, and **`X-Content-Type-Options: nosniff`**, so the browser does not guess another type.
+- **`Content-Security-Policy: sandbox`** on the response of the file (add `default-src 'none'`): an HTML or SVG document sent by mistake runs without script and in an origin of its own. Unlike the `sandbox` attribute of the frame, the viewers of Chrome and Firefox show a PDF sent with it.
+- **`Content-Disposition: inline`** on the address the preview loads, or no `Content-Disposition` at all: `attachment` makes the browser download the file and the frame stays empty. Give the download link an address that answers with `attachment`.
+- **`frame-src`** in the `Content-Security-Policy` of your app page, if it has one, must name the origin of the files (`frame-src https://files.example.com`), or the frame is blocked.
+
+In ASP.NET Core, a branch of the pipeline can add the headers to every file it serves:
+
+```csharp
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/files"), files => files.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers.XContentTypeOptions = "nosniff";
+    headers.ContentSecurityPolicy = "default-src 'none'; sandbox";
+    headers["Cross-Origin-Resource-Policy"] = "same-site";
+    await next(context);
+}));
+```
+
+`Results.File(stream, "application/pdf")` sends no `Content-Disposition`, which displays inline; `Results.File(stream, "application/pdf", "report.pdf")` sends `attachment`, which downloads.
+
+Klyroo.Display.Maui has no web view: a PDF opens with the app of the platform (`Launcher`), after the same address check, and its `MarkdownRenderer` returns a view rather than HTML, so neither the frame options nor the sanitizer apply there.
 
 ## Limit how many times a clip can be started
 

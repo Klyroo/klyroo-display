@@ -34,8 +34,8 @@
                 </div>
             }
 
-            @* Header *@
-            <header class="flex flex-wrap items-center justify-between gap-2 border-b border-(--klyroo-border) px-4 py-2.5" data-slot="file-preview-header">
+            @* Header. A div, not a <header>: outside sectioning content that is a second banner landmark of the page (axe: landmark-no-duplicate-banner). *@
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-(--klyroo-border) px-4 py-2.5" data-slot="file-preview-header">
                 <div class="flex min-w-0 items-center gap-2.5">
                     <span class="inline-flex h-7 min-w-8 shrink-0 items-center justify-center rounded-(--klyroo-radius) bg-(--klyroo-bg-muted) px-1.5 text-[10px] font-bold uppercase text-(--klyroo-text-highlighted)"
                           data-slot="file-preview-ext">
@@ -44,16 +44,16 @@
                     <div class="flex min-w-0 flex-col">
                         <span class="truncate text-sm font-semibold text-(--klyroo-text-highlighted)" title="@fileName" data-slot="file-preview-title">@fileName</span>
                         <div class="flex flex-wrap items-center gap-1.5 text-xs text-(--klyroo-text-muted)" data-slot="file-preview-meta">
-                            <span>@kind</span>
+                            <span data-slot="file-preview-kind">@Texts.FileKind(kind)</span>
                             @if (current.Size is { } sz)
                             {
                                 <span>·</span>
-                                <span>@FilePreviewService.FormatFileSize(sz, CultureInfo.InvariantCulture)</span>
+                                <span>@FilePreviewService.FormatFileSize(sz, FormatCulture, Texts.FileSizeUnits)</span>
                             }
                             @if (current.UpdatedAt is { } updated)
                             {
                                 <span>·</span>
-                                <span>@updated.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</span>
+                                <span>@updated.ToString("d", FormatCulture)</span>
                             }
                         </div>
                     </div>
@@ -166,7 +166,7 @@
                         ✕
                     </button>
                 </div>
-            </header>
+            </div>
 
             @* Rendition banner *@
             @if (current.Rendition is not null)
@@ -201,13 +201,13 @@
                             </div>
                             <div class="flex justify-between gap-2">
                                 <dt class="text-(--klyroo-text-muted)">@Texts.DetailType</dt>
-                                <dd class="m-0 font-medium text-(--klyroo-text-highlighted)">@(current.Mime ?? kind.ToString())</dd>
+                                <dd class="m-0 font-medium text-(--klyroo-text-highlighted)">@(current.Mime ?? Texts.FileKind(kind))</dd>
                             </div>
                             @if (current.Size is { } sizeBytes)
                             {
                                 <div class="flex justify-between gap-2">
                                     <dt class="text-(--klyroo-text-muted)">@Texts.DetailSize</dt>
-                                    <dd class="m-0 tabular-nums font-medium text-(--klyroo-text-highlighted)">@FilePreviewService.FormatFileSize(sizeBytes, CultureInfo.InvariantCulture)</dd>
+                                    <dd class="m-0 tabular-nums font-medium text-(--klyroo-text-highlighted)">@FilePreviewService.FormatFileSize(sizeBytes, FormatCulture, Texts.FileSizeUnits)</dd>
                                 </div>
                             }
                             @if (current.Details is { Count: > 0 })
@@ -264,8 +264,34 @@
     /// <summary>Content rendered before the overlay. Use it to wrap your layout, or leave it empty and place the provider next to it.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>Converts the Markdown of a file to HTML. The result is rendered as markup without sanitizing, so use a renderer that escapes untrusted input. When <see langword="null"/>, Markdown files are shown as source.</summary>
+    /// <summary>
+    /// Converts the Markdown of a file to HTML. When <see langword="null"/>, Markdown files are shown as source. The result is rendered as markup, after
+    /// <see cref="SanitizeMarkdownHtml"/> (or the one of <see cref="KlyrooDisplayOptions"/>) when one is set and as it is otherwise: for files your users upload, set
+    /// one, or use a renderer that escapes the HTML of its input (Markdig with <c>DisableHtml()</c>).
+    /// </summary>
     [Parameter] public Func<string, string>? MarkdownRenderer { get; set; }
+
+    /// <summary>
+    /// Opt-in: cleans the HTML of <see cref="MarkdownRenderer"/> before it is rendered, so a Markdown file with raw HTML in it (a <c>&lt;script&gt;</c>, an <c>onerror</c>
+    /// handler, a <c>javascript:</c> link) cannot run script in the page. <see cref="MarkdownHtmlSanitizer.Sanitize"/> is the built-in allow-list for Markdown output:
+    /// <c>SanitizeMarkdownHtml="MarkdownHtmlSanitizer.Sanitize"</c>; plug a full sanitizer (Ganss.Xss <c>HtmlSanitizer</c>) for richer HTML. It replaces
+    /// the one of <see cref="KlyrooDisplayOptions"/> for this provider. <see langword="null"/>, the default, keeps the options' one, or none.
+    /// </summary>
+    [Parameter] public Func<string, string>? SanitizeMarkdownHtml { get; set; }
+
+    /// <summary>
+    /// The attributes of the <c>iframe</c> that shows a PDF (<c>sandbox</c>, <c>referrerpolicy</c>, <c>allow</c>), for this provider. <see langword="null"/>, the
+    /// default, uses <see cref="KlyrooDisplayOptions.PdfFrame"/>. See <see cref="PdfFrameOptions"/> for what each one does to the PDF viewers of the browsers.
+    /// </summary>
+    [Parameter] public PdfFrameOptions? PdfFrame { get; set; }
+
+    // The HTML of a Markdown file as it is rendered: through the sanitizer of the provider, else of the options, else as the renderer wrote it.
+    private string MarkdownHtml(string raw)
+    {
+        var html = MarkdownRenderer!(raw);
+        var sanitize = SanitizeMarkdownHtml ?? Options.Extension<KlyrooDisplayOptions>().SanitizeMarkdownHtml;
+        return sanitize is null ? html : sanitize(html);
+    }
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -362,11 +388,11 @@
                  class="max-h-[70dvh] max-w-full object-contain transition-transform" />
         </div>,
 
-        FilePreviewKind.Video => @<div class="w-full max-w-3xl" data-slot="renderer-video">
+        FilePreviewKind.Video => @<div class="w-full max-w-3xl" data-slot="renderer-video" @onkeydown="OnMediaStageKeyDown" @onkeydown:stopPropagation="true">
             <KlyVideoPlayer Src="@(FilePreviewService.SafeUrl(file.Src) ?? "")" Poster="@FilePreviewService.SafeUrl(file.Poster, allowDataSvgImage: true)" Title="@fileName" Tracks="@file.Tracks" Keyboard="false" />
         </div>,
 
-        FilePreviewKind.Audio => @<div class="flex w-full max-w-md flex-col items-center gap-4 rounded-(--klyroo-radius-md) border border-(--klyroo-border) bg-(--klyroo-bg-elevated) p-6" data-slot="renderer-audio">
+        FilePreviewKind.Audio => @<div class="flex w-full max-w-md flex-col items-center gap-4 rounded-(--klyroo-radius-md) border border-(--klyroo-border) bg-(--klyroo-bg-elevated) p-6" data-slot="renderer-audio" @onkeydown="OnMediaStageKeyDown" @onkeydown:stopPropagation="true">
             @{
                 var safePoster = FilePreviewService.SafeUrl(file.Poster, allowDataSvgImage: true);
             }
@@ -387,7 +413,9 @@
             }
             @if (!string.IsNullOrEmpty(pdfSrc))
             {
-                <iframe src="@pdfSrc" title="@fileName" class="h-full w-full rounded-(--klyroo-radius) border border-(--klyroo-border)"></iframe>
+                var frame = PdfFrame ?? Options.Extension<KlyrooDisplayOptions>().PdfFrame;
+                <iframe src="@pdfSrc" title="@(string.IsNullOrWhiteSpace(fileName) ? "PDF" : fileName)" referrerpolicy="@frame.ReferrerPolicy" allow="@frame.Allow" sandbox="@frame.Sandbox"
+                        class="h-full w-full rounded-(--klyroo-radius) border border-(--klyroo-border)"></iframe>
             }
             else
             {
@@ -421,16 +449,36 @@
         </div>,
     };
 
+    private string? _csvSource;
+    private string? _csvFileName;
+    private ParsedCsvPreview? _csvParsed;
+
+    // The table of the last CSV is kept: a re-render of the dialog (the expand button, a parent update, a Changed of the service) does not parse a large file again.
+    private ParsedCsvPreview ParseCsvOnce(FilePreviewFile file, string fileName)
+    {
+        if (_csvParsed is null || !ReferenceEquals(_csvSource, file.Content) || !string.Equals(_csvFileName, fileName, StringComparison.Ordinal))
+        {
+            _csvSource = file.Content;
+            _csvFileName = fileName;
+            _csvParsed = FilePreviewService.ParseCsv(file.Content, fileName);
+        }
+        return _csvParsed;
+    }
+
+    // The columns of a CSV table drawn at most: with the 1,000 rows ParseCsv keeps, a wide file would otherwise draw millions of cells.
+    private const int MaxCsvColumns = 50;
+
     private RenderFragment RenderCsvStage(FilePreviewFile file, string fileName)
     {
-        var parsed = FilePreviewService.ParseCsv(file.Content, fileName);
+        var parsed = ParseCsvOnce(file, fileName);
+        var columns = Math.Min(parsed.Headers.Count, MaxCsvColumns);
         return @<div class="flex h-full w-full flex-col gap-2" data-slot="renderer-csv">
             <div class="flex-1 overflow-auto rounded-(--klyroo-radius) border border-(--klyroo-border)">
                 <table class="min-w-full text-xs">
                     <thead class="sticky top-0 border-b border-(--klyroo-border) bg-(--klyroo-bg-elevated) font-semibold text-(--klyroo-text-muted)">
                         <tr>
                             <th scope="col" class="w-10 px-2 py-1.5 text-end">#</th>
-                            @for (var c = 0; c < parsed.Headers.Count; c++)
+                            @for (var c = 0; c < columns; c++)
                             {
                                 var isNum = c < parsed.NumericColumns.Count && parsed.NumericColumns[c];
                                 <th scope="col" class="px-3 py-1.5 @(isNum ? "text-end" : "text-start")">@parsed.Headers[c]</th>
@@ -443,7 +491,7 @@
                             var row = parsed.Rows[r];
                             <tr data-slot="csv-row">
                                 <td class="px-2 py-1.5 text-end tabular-nums text-(--klyroo-text-muted)">@(r + 1)</td>
-                                @for (var c = 0; c < parsed.Headers.Count; c++)
+                                @for (var c = 0; c < columns; c++)
                                 {
                                     var val = c < row.Count ? row[c] : "";
                                     var isNum = c < parsed.NumericColumns.Count && parsed.NumericColumns[c];
@@ -456,6 +504,10 @@
             </div>
             <div class="flex items-center justify-between text-xs text-(--klyroo-text-muted)" data-slot="csv-footer">
                 <span>@Texts.CsvSummary(parsed.Rows.Count, parsed.Headers.Count, parsed.Delimiter == '\t' ? "tab" : parsed.Delimiter.ToString())</span>
+                @if (columns < parsed.Headers.Count)
+                {
+                    <span data-slot="csv-columns-truncated">@Texts.CsvColumnsTruncated(columns, parsed.Headers.Count)</span>
+                }
                 @if (parsed.Truncated)
                 {
                     <span>@Texts.CsvTruncated(parsed.Rows.Count)</span>
@@ -481,7 +533,7 @@
             @if (hasHook && !_markdownSource)
             {
                 <div class="prose max-w-none flex-1 overflow-auto rounded-(--klyroo-radius) border border-(--klyroo-border) p-4 text-sm" data-slot="markdown-html">
-                    @((MarkupString)MarkdownRenderer!(raw))
+                    @((MarkupString)MarkdownHtml(raw))
                 </div>
             }
             else
@@ -570,6 +622,16 @@
         if (act.OnSelect is not null)
         {
             await act.OnSelect(current);
+        }
+    }
+
+    // The keys pressed on the controls of a player (its seek and volume sliders move with the arrows, Home and End) belong to the player:
+    // they do not reach the gallery, which would otherwise also go to another file. Escape still closes the preview.
+    private void OnMediaStageKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            Preview.Close();
         }
     }
 

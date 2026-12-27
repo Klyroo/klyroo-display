@@ -144,8 +144,8 @@ public class KlyFileList : Border
         var name = file.Name ?? FilePreviewService.FileNameFromUrl(file.Src);
         var meta = item.Meta ?? (file.UpdatedAt is { } updated ? updated.ToString("d", culture) : null);
         var detail = item.Description is { Length: > 0 } text
-            ? (file.Size is { } bytes ? $"{text} · {FilePreviewService.FormatFileSize(bytes, culture)}" : text)
-            : (file.Size is { } only ? FilePreviewService.FormatFileSize(only, culture) : null);
+            ? (file.Size is { } bytes ? $"{text} · {FilePreviewService.FormatFileSize(bytes, culture, DisplayTexts.Current.FileSizeUnits)}" : text)
+            : (file.Size is { } only ? FilePreviewService.FormatFileSize(only, culture, DisplayTexts.Current.FileSizeUnits) : null);
 
         var badge = BuildBadge(item, name);
         var title = DisplayUi.NewLabel(14, KlyTheme.TextHighlighted, FontAttributes.None, LineBreakMode.TailTruncation);

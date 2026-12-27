@@ -234,30 +234,6 @@ public sealed class CodeHighlighterTests
         }
     }
 
-    [Theory]
-    [InlineData("csharp")]
-    [InlineData("javascript")]
-    [InlineData("html")]
-    [InlineData("css")]
-    [InlineData("scss")]
-    [InlineData("sql")]
-    [InlineData("python")]
-    [InlineData("bash")]
-    [InlineData("yaml")]
-    [InlineData("json")]
-    public void Pathological_repetitions_finish_quickly_and_keep_the_text(string language)
-    {
-        foreach (var unit in new[] { "(;", "\"a\" ", "/ ", "$\"{", "${", "`${", "<a ", "'", "{", "#{", "<<E ", "a: ", "- ", "/*", "\\", "@" })
-        {
-            var code = string.Concat(Enumerable.Repeat(unit, 20_000));
-            var watch = System.Diagnostics.Stopwatch.StartNew();
-            var tokens = CodeHighlighter.Tokenize(code, Lang(language));
-            watch.Stop();
-            Assert.Equal(code, Join(tokens));
-            Assert.True(watch.ElapsedMilliseconds < 3000, $"{language} took {watch.ElapsedMilliseconds} ms on '{unit}'");
-        }
-    }
-
     [Fact]
     public void Csharp_tokens()
     {

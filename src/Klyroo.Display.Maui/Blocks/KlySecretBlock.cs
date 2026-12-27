@@ -7,7 +7,7 @@ namespace Klyroo.Display.Maui;
 public class KlySecretBlock : Border
 {
     /// <summary>Identifies <see cref="Value"/>.</summary>
-    public static readonly BindableProperty ValueProperty = BindableProperty.Create(nameof(Value), typeof(string), typeof(KlySecretBlock), null, propertyChanged: Refresh);
+    public static readonly BindableProperty ValueProperty = BindableProperty.Create(nameof(Value), typeof(string), typeof(KlySecretBlock), null, propertyChanged: OnValueChanged);
     /// <summary>Identifies <see cref="Label"/>.</summary>
     public static readonly BindableProperty LabelProperty = BindableProperty.Create(nameof(Label), typeof(string), typeof(KlySecretBlock), null, propertyChanged: Refresh);
     /// <summary>Identifies <see cref="VisibleChars"/>.</summary>
@@ -57,7 +57,7 @@ public class KlySecretBlock : Border
         Update();
     }
 
-    /// <summary>The secret, such as an API key or a token. While it is masked the control shows only its last <see cref="VisibleChars"/> characters.</summary>
+    /// <summary>The secret, such as an API key or a token. While it is masked the control shows only its last <see cref="VisibleChars"/> characters. A new value is masked again, even when the previous one was revealed: <see cref="IsRevealed"/> goes back to <see langword="false"/>.</summary>
     public string? Value { get => (string?)GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
 
     /// <summary>The label above the value. Without it, the localized "Secret".</summary>
@@ -99,6 +99,14 @@ public class KlySecretBlock : Border
     }
 
     private static void Refresh(BindableObject bindable, object oldValue, object newValue) => ((KlySecretBlock)bindable).Update();
+
+    // Another secret starts masked: a block reused for the next value (a recycled cell of a list, a page that shows several keys) must not show it revealed.
+    private static void OnValueChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var block = (KlySecretBlock)bindable;
+        if (block.IsRevealed && !string.Equals(oldValue as string, newValue as string, StringComparison.Ordinal)) block.IsRevealed = false;
+        block.Update();
+    }
 
     private void Update()
     {

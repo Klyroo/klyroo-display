@@ -1,27 +1,35 @@
 namespace Klyroo.Display.Maui;
 
 /// <summary>
-/// The built-in texts of the Klyroo.Display controls: button labels, accessible names and counters. The controls read <see cref="Current"/> when they are built or refreshed,
-/// so set it once at startup (the way <see cref="Klyroo.UI.Maui.KlyTheme.Register"/> is used) to translate them. Text you give to a control (titles, labels, values) is never translated.
+/// The built-in texts of the Klyroo.Display controls: button labels, accessible names and counters. The controls read <see cref="Current"/> when they are built or refreshed:
+/// the set of the UI culture of the app among <see cref="DisplayLocales"/> (the 12 locales of the Blazor package) until you set it. Set it once at startup (the way
+/// <see cref="Klyroo.UI.Maui.KlyTheme.Register"/> is used) to change a text or to pin a language. Text you give to a control (titles, labels, values) is never translated.
 /// </summary>
 /// <remarks>
 /// A text that holds a number or a name is a function, so a language can choose its own plural forms and word order. Build a variant with a <c>with</c> expression:
-/// <c>DisplayTexts.Current = DisplayTexts.Current with { Reveal = "Afficher" };</c>. The Blazor package ships a set per locale; this one holds the English texts.
+/// <c>DisplayTexts.Current = DisplayLocales.Fr with { Reveal = "Montrer" };</c>. A new instance holds the English texts.
 /// </remarks>
 public sealed record DisplayTexts
 {
-    private static DisplayTexts _current = new();
+    private static DisplayTexts? _current;
 
     /// <summary>Creates the texts with their English defaults.</summary>
     public DisplayTexts()
     {
     }
 
-    /// <summary>The texts the controls use. Replace it at startup to translate the controls.</summary>
+    /// <summary>The texts the controls use: the set of <see cref="System.Globalization.CultureInfo.CurrentUICulture"/> (<see cref="DisplayLocales.Resolve"/>) until you set it. Set it at startup to change a text or to pin a language.</summary>
     public static DisplayTexts Current
     {
-        get => _current;
+        get => _current ?? DisplayLocales.Resolve();
         set => _current = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    // The texts the app set, null while the controls follow the UI culture: the tests put it back the way they found it.
+    internal static DisplayTexts? Pinned
+    {
+        get => _current;
+        set => _current = value;
     }
 
     // Code, secret and file list blocks
@@ -123,8 +131,26 @@ public sealed record DisplayTexts
     /// <summary>The close button of the preview (<c>"Close preview"</c>).</summary>
     public string ClosePreview { get; init; } = "Close preview";
 
-    /// <summary>The notice above a rendition, given the kind of the original file (<c>"Converted preview · The original is a Office file."</c>).</summary>
-    public Func<string, string> ConvertedPreview { get; init; } = kind => $"Converted preview · The original is a {kind} file.";
+    /// <summary>The units of a file size, for bytes, kilobytes, megabytes, gigabytes and terabytes (<c>B</c>, <c>KB</c>, <c>MB</c>, <c>GB</c>, <c>TB</c>; <c>o</c>, <c>Ko</c>, <c>Mo</c>, <c>Go</c>, <c>To</c> in French). Five units, as in the Blazor texts.</summary>
+    public IReadOnlyList<string> FileSizeUnits { get; init; } = (string[])["B", "KB", "MB", "GB", "TB"];
+
+    /// <summary>The kind of a file in the line under the title of the preview, and in the type row of its details when the file has no MIME type (<c>"PDF"</c>, <c>"Image"</c>, <c>"Office document"</c>).</summary>
+    public Func<FilePreviewKind, string> FileKind { get; init; } = kind => kind switch
+    {
+        FilePreviewKind.Pdf => "PDF",
+        FilePreviewKind.Image => "Image",
+        FilePreviewKind.Video => "Video",
+        FilePreviewKind.Audio => "Audio",
+        FilePreviewKind.Csv => "CSV",
+        FilePreviewKind.Markdown => "Markdown",
+        FilePreviewKind.Text => "Text",
+        FilePreviewKind.Office => "Office document",
+        FilePreviewKind.Archive => "Archive",
+        _ => "File",
+    };
+
+    /// <summary>The notice above a rendition, given the kind of the original file (<c>"Converted preview · The original is an Office file."</c>).</summary>
+    public Func<string, string> ConvertedPreview { get; init; } = kind => $"Converted preview · The original is {(kind is ['A' or 'E' or 'I' or 'O' or 'U', ..] ? "an" : "a")} {kind} file.";
 
     /// <summary>The download button of the rendition notice (<c>"Download original"</c>).</summary>
     public string DownloadOriginal { get; init; } = "Download original";
@@ -149,6 +175,9 @@ public sealed record DisplayTexts
 
     /// <summary>The notice of a CSV table cut to its first rows, given the number of rows shown (<c>"Showing first 1,000 rows"</c>).</summary>
     public Func<int, string> CsvTruncated { get; init; } = n => $"Showing first {n.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} rows";
+
+    /// <summary>The notice of a CSV table cut to its first columns, given the number of columns shown and the number in the file (<c>"Showing first 50 of 120 columns"</c>).</summary>
+    public Func<int, int, string> CsvColumnsTruncated { get; init; } = (shown, total) => $"Showing first {shown} of {total.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} columns";
 
     /// <summary>The tab that shows rendered Markdown (<c>"Preview"</c>).</summary>
     public string MarkdownPreview { get; init; } = "Preview";

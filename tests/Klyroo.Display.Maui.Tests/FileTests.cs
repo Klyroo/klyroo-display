@@ -561,7 +561,7 @@ public class FileTests
         provider.Service.Open(new FilePreviewFile { Src = "/a.docx", Rendition = File("/a.png") });
 
         Assert.True(provider.Banner.IsVisible);
-        Assert.Contains("Converted preview · The original is a Office file.", TestSupport.Texts(provider.Banner));
+        Assert.Contains("Converted preview · The original is an Office file.", TestSupport.Texts(provider.Banner));
         Assert.Contains("Download original", TestSupport.Texts(provider.Banner));
         Assert.NotNull(provider.CurrentImage);
         Assert.Equal("Image", provider.Modal.Description);
@@ -792,8 +792,8 @@ public class FileTests
     {
         var file = new FilePreviewFile { Src = "/a.pdf", Size = 1_572_864, UpdatedAt = new DateTimeOffset(2026, 1, 9, 0, 0, 0, TimeSpan.Zero) };
 
-        Assert.Equal("Pdf · 1.5 MB · 2026-01-09", KlyFilePreviewProvider.MetaLine(file));
-        Assert.Equal("Other", KlyFilePreviewProvider.MetaLine(File("/a.zzz")));
+        Assert.Equal("PDF · 1.5 MB · 01/09/2026", KlyFilePreviewProvider.MetaLine(file, CultureInfo.InvariantCulture));
+        Assert.Equal("File", KlyFilePreviewProvider.MetaLine(File("/a.zzz")));
     }
 
     [Fact]
