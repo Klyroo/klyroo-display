@@ -36,7 +36,7 @@ public static partial class DisplayLocales
         ResetZoom = "Réinitialiser le zoom",
         Rotate = "Pivoter de 90 degrés",
         ClosePreview = "Fermer l’aperçu",
-        FileSizeUnits = ["o", "Ko", "Mo", "Go", "To"],
+        FileSizeUnits = (string[])["o", "Ko", "Mo", "Go", "To"],
         FileKind = kind => kind switch
         {
             FilePreviewKind.Pdf => "PDF",

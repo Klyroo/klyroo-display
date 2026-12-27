@@ -37,7 +37,7 @@ public static partial class DisplayLocales
         ResetZoom = "Сбросить масштаб",
         Rotate = "Повернуть на 90 градусов",
         ClosePreview = "Закрыть просмотр",
-        FileSizeUnits = ["Б", "КБ", "МБ", "ГБ", "ТБ"],
+        FileSizeUnits = (string[])["Б", "КБ", "МБ", "ГБ", "ТБ"],
         FileKind = kind => kind switch
         {
             FilePreviewKind.Pdf => "PDF",
