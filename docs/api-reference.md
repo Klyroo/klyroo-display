@@ -698,7 +698,7 @@ The built-in texts of `KlyCodeBlock`, `KlySecretBlock`, `KlyFileList`, `KlyAudio
 | `ClosePreview` (init) | `string` | The close button of the preview (`"Close preview"`). |
 | `Code` (init) | `string` | The label of a code block without a label or language (`"Code"`). |
 | `Conceal` (init) | `string` | The button that masks a revealed secret block again (`"Conceal"`). |
-| `ConvertedPreview` (init) | `Func<string, string>` | The notice above a rendition, given the kind of the original file (`"Converted preview · The original is a Office file."`). |
+| `ConvertedPreview` (init) | `Func<string, string>` | The notice above a rendition, given the kind of the original file (`"Converted preview · The original is an Office file."`). |
 | `CopyCode` (init) | `string` | The accessible name of the copy button of a code block and of a secret block (`"Copy code"`). |
 | `CsvColumnsTruncated` (init) | `Func<int, int, string>` | The notice of a CSV table cut to its first columns, given the number of columns shown and the number in the file (`"Showing first 50 of 120 columns"`). |
 | `CsvSummary` (init) | `Func<int, int, string, string>` | The footer of a CSV table, given the number of rows, the number of columns and the delimiter (`"12 rows · 4 columns · delimiter ','"`, with `"tab"` for a tab). |

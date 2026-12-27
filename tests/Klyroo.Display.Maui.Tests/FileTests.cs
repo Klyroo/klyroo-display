@@ -561,7 +561,7 @@ public class FileTests
         provider.Service.Open(new FilePreviewFile { Src = "/a.docx", Rendition = File("/a.png") });
 
         Assert.True(provider.Banner.IsVisible);
-        Assert.Contains("Converted preview · The original is a Office file.", TestSupport.Texts(provider.Banner));
+        Assert.Contains("Converted preview · The original is an Office file.", TestSupport.Texts(provider.Banner));
         Assert.Contains("Download original", TestSupport.Texts(provider.Banner));
         Assert.NotNull(provider.CurrentImage);
         Assert.Equal("Image", provider.Modal.Description);

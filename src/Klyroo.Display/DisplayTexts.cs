@@ -159,8 +159,8 @@ public sealed record DisplayTexts
         _ => "File",
     };
 
-    /// <summary>The notice above a rendition, given the kind of the original file (<c>"Converted preview · The original is a Office file."</c>).</summary>
-    public Func<string, string> ConvertedPreview { get; init; } = kind => $"Converted preview · The original is a {kind} file.";
+    /// <summary>The notice above a rendition, given the kind of the original file (<c>"Converted preview · The original is an Office file."</c>).</summary>
+    public Func<string, string> ConvertedPreview { get; init; } = kind => $"Converted preview · The original is {(kind is ['A' or 'E' or 'I' or 'O' or 'U', ..] ? "an" : "a")} {kind} file.";
 
     /// <summary>The download link of the rendition notice (<c>"Download original"</c>).</summary>
     public string DownloadOriginal { get; init; } = "Download original";
