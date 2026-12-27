@@ -14,7 +14,7 @@ public static partial class DisplayLocales
         Reveal = "表示",
         Conceal = "非表示",
         AudioPlayer = "オーディオプレーヤー",
-        VideoPlayer = "ビデオプレーヤー",
+        VideoPlayer = "動画プレーヤー",
         Play = "再生",
         Pause = "一時停止",
         PlayVideo = "動画を再生",
