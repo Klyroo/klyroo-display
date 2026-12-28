@@ -203,4 +203,28 @@ public sealed class FilePreviewProviderTests : BunitContext
         Assert.Equal("auto", FilePreviewService.SafeAspectRatio("auto"));
         Assert.Equal("16 / 9", FilePreviewService.SafeAspectRatio("16/9; background:url(javascript:alert(1))"));
     }
+
+    [Fact]
+    public void PdfPage_opens_a_pdf_on_the_requested_page()
+    {
+        var (provider, service) = RenderProvider();
+
+        service.Open(new FilePreviewFile { Src = "/files/a.pdf" }, new FilePreviewOptions { PdfPage = 2 });
+        provider.Render();
+
+        var src = provider.Find("[data-slot=renderer-pdf] iframe").GetAttribute("src");
+        Assert.NotNull(src);
+        Assert.EndsWith("#page=2&view=FitH", src, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void PdfPage_is_ignored_when_the_pdf_url_already_has_a_fragment()
+    {
+        var (provider, service) = RenderProvider();
+
+        service.Open(new FilePreviewFile { Src = "/files/a.pdf#page=5" }, new FilePreviewOptions { PdfPage = 2 });
+        provider.Render();
+
+        Assert.Equal("/files/a.pdf#page=5", provider.Find("[data-slot=renderer-pdf] iframe").GetAttribute("src"));
+    }
 }
