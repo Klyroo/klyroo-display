@@ -9,7 +9,7 @@ You do not need to write C# to make a difference here, and none of these needs p
 | Contribution | Where to start | Good to know |
 | :--- | :--- | :--- |
 | Fix a small, well-scoped problem | Issues labelled [good first issue](https://github.com/Klyroo/klyroo-display/issues?q=is%3Aopen+label%3A%22good+first+issue%22) | Each one names the files involved and how to check the result. Comment on it to say you are taking it. |
-| Review a translation | `src/Klyroo.Display/Localization` | Only `en` and `fr` are listed in `DisplayLocales.ReviewedCodes`; the other sets are drafts. A native speaker's review of one `DisplayLocales.<Language>.cs` file, and adding its code to that list, is a complete pull request. |
+| Review a translation | `src/Klyroo.Display/Localization` | Only `en`, `fr` and `de` are listed in `DisplayLocales.ReviewedCodes`; the other sets are drafts. A native speaker's review of one `DisplayLocales.<Language>.cs` file, and adding its code to that list, is a complete pull request. |
 | Improve the docs | `README.md` and `docs/` | Every page of [display.klyroo.xyz](https://display.klyroo.xyz/) links to its source with "Edit this page". A clearer sentence, a missing step or a fixed example all count. |
 | Add a test | `tests/Klyroo.Display.Tests` (bUnit and xUnit) and `tests/Klyroo.Display.Maui.Tests` | A test that pins down a behavior the docs promise but no test checks is always welcome. |
 | Bring the native MAUI controls closer to Blazor | `src/Klyroo.Display.Maui` | Its [README](src/Klyroo.Display.Maui/README.md) lists the differences from the Blazor components. Some are web concepts on purpose; a missing parameter or a different behavior is a good issue to open, then fix. |

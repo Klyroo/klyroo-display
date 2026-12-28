@@ -54,6 +54,7 @@ public sealed class DisplayLocalesTests : BunitContext
     public void Every_locale_of_Klyroo_UI_has_a_complete_set()
     {
         Assert.Equal(KlyLocales.All.Select(l => l.Code).Order(StringComparer.OrdinalIgnoreCase), DisplayLocales.Tables.Keys.Order(StringComparer.OrdinalIgnoreCase));
+        Assert.Equal(["en", "fr", "de"], DisplayLocales.ReviewedCodes);
         foreach (var (code, texts) in DisplayLocales.Tables)
         {
             foreach (var property in typeof(DisplayTexts).GetProperties(BindingFlags.Public | BindingFlags.Instance))

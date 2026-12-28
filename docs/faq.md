@@ -62,7 +62,7 @@ Troubleshooting, known limitations and common questions. Each problem is explain
 ## Known limitations
 
 - The audio and video players need an interactive render mode, and picture-in-picture and fullscreen depend on the browser. [Platforms](platforms.md#known-limitations) has the full list.
-- The built-in texts follow the locale of Klyroo.UI, but only the English and French sets are reviewed by a native speaker; the others are drafts you can correct with `KlyrooDisplayOptions.Texts`.
+- The built-in texts follow the locale of Klyroo.UI, but only the English, French and German sets are reviewed by a native speaker; the others are drafts you can correct with `KlyrooDisplayOptions.Texts`.
 - The highlighter is lexical and covers thirteen languages, see [Platforms](platforms.md#known-limitations).
 - The file preview has no renderer for Office files, archives or unknown types, and relies on the browser for PDF.
 - `Klyroo.Display` is not declared NativeAOT compatible. `Klyroo.Display.Core` is.
@@ -99,7 +99,7 @@ The frame of a PDF sends no referrer and gets no camera, microphone, location or
 
 ### How do I localize the texts or the dates?
 
-The date of a file in a file list follows the culture Klyroo.UI resolves, and file sizes accept a `CultureInfo` in `FormatFileSize`. The component labels come from `DisplayTexts`, with one built-in set per locale of Klyroo.UI (`DisplayLocales`): a component shows the set of the locale its Klyroo.UI texts come from, so a user who switches language with `KlyLocaleSelect` gets the labels in that language too. English and French are reviewed; the other sets are drafts. Change the texts of one locale at startup:
+The date of a file in a file list follows the culture Klyroo.UI resolves, and file sizes accept a `CultureInfo` in `FormatFileSize`. The component labels come from `DisplayTexts`, with one built-in set per locale of Klyroo.UI (`DisplayLocales`): a component shows the set of the locale its Klyroo.UI texts come from, so a user who switches language with `KlyLocaleSelect` gets the labels in that language too. English, French and German are reviewed; the other sets are drafts. Change the texts of one locale at startup:
 
 ```csharp
 builder.Services.AddKlyrooDisplay(d => d.Texts("fr", t => t with

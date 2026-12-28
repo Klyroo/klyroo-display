@@ -586,7 +586,7 @@ The built-in texts of Klyroo.Display, one set per locale of `KlyLocales.All` and
 | Property | Type | Description |
 | :--- | :--- | :--- |
 | `static Ar` | `DisplayTexts` | العربية (ar). Needs review. |
-| `static De` | `DisplayTexts` | Deutsch (de). Needs review. |
+| `static De` | `DisplayTexts` | Deutsch (de). Reviewed. |
 | `static En` | `DisplayTexts` | English. |
 | `static Es` | `DisplayTexts` | Español (es). Needs review. |
 | `static Fr` | `DisplayTexts` | Français (fr). Reviewed. |

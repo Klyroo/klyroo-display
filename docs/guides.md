@@ -344,7 +344,7 @@ The blocks follow the slot model of Klyroo.UI. `KlyrooDisplayOptions.CodeBlock`,
 
 Goal: change the labels, counters and accessible names that the components write themselves, in one language.
 
-The components already speak the twelve languages of Klyroo.UI: each shows the `DisplayTexts` set of its current locale (`DisplayLocales.Fr`, `DisplayLocales.De`...), the locale its Klyroo.UI texts come from, so switching language with `KlyLocaleSelect` switches these labels too. English and French are reviewed by a native speaker; the other sets are drafts. To change some texts of a locale, give a function that returns the new set:
+The components already speak the twelve languages of Klyroo.UI: each shows the `DisplayTexts` set of its current locale (`DisplayLocales.Fr`, `DisplayLocales.De`...), the locale its Klyroo.UI texts come from, so switching language with `KlyLocaleSelect` switches these labels too. English, French and German are reviewed by a native speaker; the other sets are drafts. To change some texts of a locale, give a function that returns the new set:
 
 ```csharp
 builder.Services.AddKlyrooDisplay(d => d

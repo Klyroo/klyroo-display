@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+
+- Reviewed the German (`de`) text set in `DisplayLocales` (Blazor and MAUI) and added `"de"` to `DisplayLocales.ReviewedCodes`.
+
 ## [0.1.0-preview.3]
 
 ### Added

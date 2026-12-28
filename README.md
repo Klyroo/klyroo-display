@@ -46,7 +46,7 @@ The [playground](https://klyroo.xyz/playground/display/) runs the real component
 - **Headless file helpers**: `Klyroo.Display.Core` detects a file kind from its MIME type or extension, parses CSV and TSV (RFC 4180 quoting, delimiter detection) and formats sizes, and it is NativeAOT compatible.
 - **Audio and video players with clip and play-limit rules**: `KlyAudioPlayer` and `KlyVideoPlayer` play a clip window of a file, enforce a play quota and a non-seekable timeline, and report progress and the end of each play through callbacks. Their control bar has volume, speed, captions, picture-in-picture and fullscreen controls, and a compact size.
 - **Themeable like Klyroo.UI**: each block has slots with default classes (`KlyrooDisplayOptions.CodeBlock`, `SecretBlock` and `FileList`) that you extend in `AddKlyrooDisplay`, and a typed `Ui` parameter (`CodeBlockUi`, `SecretBlockUi`, `FileListUi`) for one instance.
-- **Translated texts**: the built-in labels follow the Klyroo.UI locale, with a `DisplayTexts` set for each of its twelve languages (English and French reviewed), and `AddKlyrooDisplay(d => d.Texts("fr", t => t with { ... }))` changes any of them.
+- **Translated texts**: the built-in labels follow the Klyroo.UI locale, with a `DisplayTexts` set for each of its twelve languages (English, French and German reviewed), and `AddKlyrooDisplay(d => d.Texts("fr", t => t with { ... }))` changes any of them.
 
 ## Packages
 
@@ -188,7 +188,7 @@ Klyroo is a family of independent .NET libraries that compose. Each one has its 
 Klyroo.Display is built in the open, and a contribution of any size helps, from a typo in a guide to a new language for the highlighter. A few places to start:
 
 - **Pick a [good first issue](https://github.com/Klyroo/klyroo-display/issues?q=is%3Aopen+label%3A%22good+first+issue%22).** Each one names the files to touch and how to check the result, and you can ask questions on the issue itself.
-- **Review a translation.** Only the English and French text sets have been reviewed by a native speaker (`DisplayLocales.ReviewedCodes`). If you read Arabic, Chinese, Dutch, German, Italian, Japanese, Portuguese, Russian or Spanish, a review of one file in `src/Klyroo.Display/Localization` is a complete pull request.
+- **Review a translation.** Only the English, French and German text sets have been reviewed by a native speaker (`DisplayLocales.ReviewedCodes`). If you read Arabic, Chinese, Dutch, Italian, Japanese, Portuguese, Russian or Spanish, a review of one file in `src/Klyroo.Display/Localization` is a complete pull request.
 - **Bring the native MAUI controls closer to Blazor.** [`Klyroo.Display.Maui`](src/Klyroo.Display.Maui/README.md) lists how its controls differ from the Blazor components: some are web concepts that have no native equivalent, others are open work, such as the translated text sets of the Blazor package, which the native controls do not have.
 - **Improve the documentation.** Every page of [display.klyroo.xyz](https://display.klyroo.xyz/) has an "Edit this page" link to its Markdown file in `docs/`, and a question in [Discussions](https://github.com/Klyroo/klyroo-display/discussions) shows us where a page leaves you guessing.
 

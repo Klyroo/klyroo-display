@@ -2,8 +2,7 @@ namespace Klyroo.Display.Maui;
 
 public static partial class DisplayLocales
 {
-    // Draft translation, marked for review by a native speaker before a stable release.
-    /// <summary>Deutsch (de). Needs review.</summary>
+    /// <summary>Deutsch (de). Reviewed.</summary>
     public static DisplayTexts De { get; } = new()
     {
         ShowMore = n => $"Mehr anzeigen · {n}",
@@ -56,7 +55,7 @@ public static partial class DisplayLocales
         DetailType = "Typ",
         DetailSize = "Größe",
         NoPreview = "Keine Vorschau verfügbar",
-        NoPreviewHint = "Laden Sie die Datei herunter, um sie in einer anderen Anwendung zu öffnen.",
+        NoPreviewHint = "Laden Sie diese Datei herunter, um sie in einer anderen Anwendung zu öffnen.",
         CsvSummary = (rows, columns, delimiter) => $"{rows} {(rows == 1 ? "Zeile" : "Zeilen")} · {columns} {(columns == 1 ? "Spalte" : "Spalten")} · Trennzeichen '{(delimiter == "tab" ? "Tabulator" : delimiter)}'",
         CsvTruncated = n => $"Die ersten {Grouped(n, ".")} Zeilen werden angezeigt",
         CsvColumnsTruncated = (shown, total) => $"Die ersten {shown} von {Grouped(total, ".")} Spalten werden angezeigt",
