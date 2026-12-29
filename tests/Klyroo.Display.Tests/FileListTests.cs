@@ -130,4 +130,26 @@ public sealed class FileListTests : BunitContext
 
         Assert.Contains("ring-1", cut.Find("[data-slot=file-badge]").ClassName);
     }
+
+    // The provider of the layout can mount after the page: the link must then stop leading to the file, or a click opens the preview and leaves the page.
+    [Fact]
+    public void A_provider_that_mounts_after_the_list_takes_over_its_links()
+    {
+        SetRendererInfo(new RendererInfo("Server", true));
+        var service = Services.GetRequiredService<FilePreviewService>();
+        var list = Render(new FilePreviewFile { Src = "/a.csv" });
+        // Enhanced navigation listens before onclick:preventDefault applies, so the link opts out of it.
+        Assert.Equal("false", list.Find("[data-slot=file-name]").GetAttribute("data-enhance-nav"));
+        Assert.DoesNotContain("onclick:preventDefault", list.Markup, StringComparison.OrdinalIgnoreCase);
+
+        var provider = Render<KlyFilePreviewProvider>();
+
+        Assert.Contains("onclick:preventDefault", list.Markup, StringComparison.OrdinalIgnoreCase);
+        list.Find("[data-slot=file-name]").Click();
+        Assert.True(service.IsOpen);
+
+        service.Close();
+        provider.Instance.Dispose();
+        list.WaitForAssertion(() => Assert.DoesNotContain("onclick:preventDefault", list.Markup, StringComparison.OrdinalIgnoreCase));
+    }
 }

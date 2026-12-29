@@ -4,7 +4,7 @@
 @inherits KlyComponentBase
 @implements IDisposable
 @implements IAsyncDisposable
-@inject FilePreviewService Preview
+@inject IServiceProvider Services
 @inject IJSRuntime JS
 
 @if (ChildContent is not null)
@@ -292,6 +292,11 @@
         var sanitize = SanitizeMarkdownHtml ?? Options.Extension<KlyrooDisplayOptions>().SanitizeMarkdownHtml;
         return sanitize is null ? html : sanitize(html);
     }
+
+    // Read from the provider, so that a missing AddKlyrooDisplay() is an error that says so.
+    private FilePreviewService Preview => field ??= Services.GetService(typeof(FilePreviewService)) as FilePreviewService ?? throw new InvalidOperationException(
+        "Klyroo.Display is not registered. Add builder.Services.AddKlyrooDisplay() to Program.cs (using Klyroo.Display). An app with a WebAssembly or Auto render mode needs it in the Program.cs "
+        + "of the server project and in the one of the .Client project.");
 
     /// <inheritdoc />
     protected override void OnInitialized()

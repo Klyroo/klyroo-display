@@ -1,5 +1,6 @@
 @namespace Klyroo.Display
 @inherits KlyComponentBase
+@implements IDisposable
 @inject IServiceProvider Services
 
 @{
@@ -43,7 +44,8 @@
                         }
                         @if (safeHref is not null)
                         {
-                            <a href="@safeHref" rel="noopener noreferrer" class="@_slots["name"]" data-slot="file-name" @onclick="@(() => Open(item))" @onclick:preventDefault="@CanPreview()">@name</a>
+                            @* data-enhance-nav: in an app interactive page by page, the enhanced navigation of Blazor handles a click before onclick:preventDefault applies, and would leave the page. *@
+                            <a href="@safeHref" data-enhance-nav="false" rel="noopener noreferrer" class="@_slots["name"]" data-slot="file-name" @onclick="@(() => Open(item))" @onclick:preventDefault="@CanPreview()">@name</a>
                         }
                         else if (CanPreview())
                         {
@@ -98,6 +100,25 @@
     /// <summary>Per-instance class overrides of the slots of the list, see <see cref="FileListUi"/>. They are merged after the theme, and <c>Class</c> wins on the root slot.</summary>
     [Parameter] public FileListUi? Ui { get; set; }
 
+    private FilePreviewService? _preview;
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _preview = Services.GetService(typeof(FilePreviewService)) as FilePreviewService;
+        // A provider in the layout can mount after this list. Without a new render, a click would open the preview and also follow the link.
+        if (_preview is not null) _preview.MountedChanged += OnMountedChanged;
+    }
+
+    private void OnMountedChanged() => _ = InvokeAsync(StateHasChanged);
+
+    /// <summary>Stops following the preview provider.</summary>
+    public void Dispose()
+    {
+        if (_preview is not null) _preview.MountedChanged -= OnMountedChanged;
+    }
+
     private DisplayTexts Texts => Options.Extension<KlyrooDisplayOptions>().ResolveTexts(CurrentLocale.Code);
 
     /// <inheritdoc />
@@ -127,16 +148,16 @@
 
     // A click opens the preview when a KlyFilePreviewProvider is mounted and the page is interactive; otherwise the link goes to the file.
     private bool CanPreview() =>
-        Services.GetService(typeof(FilePreviewService)) is FilePreviewService { IsMounted: true } && RendererInfo.IsInteractive;
+        _preview is { IsMounted: true } && RendererInfo.IsInteractive;
 
     private void Open(FileListItem clicked)
     {
-        if (!CanPreview() || Files is null || Services.GetService(typeof(FilePreviewService)) is not FilePreviewService preview) return;
+        if (!CanPreview() || Files is null || _preview is null) return;
         var index = 0;
         for (var i = 0; i < Files.Count; i++)
         {
             if (ReferenceEquals(Files[i], clicked)) { index = i; break; }
         }
-        preview.OpenGallery(Files.Select(f => f.File).ToList(), new FilePreviewOptions { Index = index });
+        _preview.OpenGallery(Files.Select(f => f.File).ToList(), new FilePreviewOptions { Index = index });
     }
 }

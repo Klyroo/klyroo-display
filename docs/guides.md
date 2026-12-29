@@ -153,7 +153,7 @@ Goal: open a Word document and an image in one overlay, with the document shown 
 
 The provider cannot render `.docx`, so `Rendition` points at a PDF that stands in for it. The header shows a notice that the preview is converted and offers the original for download. With a `PdfPage`, the browser viewer opens on that page, unless the URL already contains a `#` fragment. With no `Mode`, the container comes from `ResolveContainer`: a drawer here, because the gallery contains a PDF. `Loop = true` makes Previous and Next wrap around.
 
-Mount `<KlyFilePreviewProvider />` somewhere interactive for the overlay to appear, see [Getting started](getting-started.md#6-mount-the-file-preview-provider).
+Mount one `KlyFilePreviewProvider`, with the render mode of your pages, for the overlay to appear: see [Getting started](getting-started.md#6-mount-the-file-preview-provider).
 
 ## Preview CSV, Markdown and text that you already hold
 

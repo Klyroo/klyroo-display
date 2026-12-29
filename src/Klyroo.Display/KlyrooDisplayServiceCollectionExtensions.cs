@@ -1,3 +1,4 @@
+using Klyroo.Display.Internal;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -21,7 +22,18 @@ public static class KlyrooDisplayServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddKlyrooUi(options => configure?.Invoke(options.Extension<KlyrooDisplayOptions>()));
-        services.TryAddScoped<FilePreviewService>();
+        services.TryAddSingleton<DisplayWarnings>(DisplayWarnings.Create);
+        services.TryAddScoped<FilePreviewService>(CreatePreview);
         return services;
+    }
+
+    private static FilePreviewService CreatePreview(IServiceProvider services)
+    {
+        var preview = new FilePreviewService();
+        if (services.GetRequiredService<DisplayWarnings>() is { Enabled: true } warnings)
+        {
+            preview.Opened = () => warnings.ExpectProvider(nameof(FilePreviewService), nameof(KlyFilePreviewProvider), "a file that nothing shows", () => preview.IsUnseen);
+        }
+        return preview;
     }
 }
