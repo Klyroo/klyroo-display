@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.1.0-preview.4]
+
 ### Added
 
 - In Development, Klyroo.Display writes to the log a preview opened when no `KlyFilePreviewProvider` shares its `FilePreviewService`, which shows nothing.
@@ -115,7 +117,8 @@ All notable changes to this project are documented in this file. The format is b
 - `KlyAudioPlayer` and `KlyVideoPlayer` control bars that model a clip window, a play quota, a non-seekable timeline, playback rates, captions and downloads, and report them through callbacks.
 - Support for .NET 10, Interactive Server, WebAssembly, Auto and static server rendering, and declared support for the `browser`, `ios`, `android`, `maccatalyst` and `windows` platforms of .NET MAUI Blazor Hybrid.
 
-[Unreleased]: https://github.com/klyroo/klyroo-display/compare/v0.1.0-preview.3...HEAD
+[Unreleased]: https://github.com/klyroo/klyroo-display/compare/v0.1.0-preview.4...HEAD
+[0.1.0-preview.4]: https://github.com/klyroo/klyroo-display/compare/v0.1.0-preview.3...v0.1.0-preview.4
 [0.1.0-preview.3]: https://github.com/klyroo/klyroo-display/compare/v0.1.0-preview.2...v0.1.0-preview.3
 [0.1.0-preview.2]: https://github.com/klyroo/klyroo-display/compare/v0.1.0-preview.1...v0.1.0-preview.2
 [0.1.0-preview.1]: https://github.com/klyroo/klyroo-display/releases/tag/v0.1.0-preview.1
