@@ -18,7 +18,7 @@ dotnet add package Klyroo.Display.Core --prerelease
 
 ## 2. Try the headless core
 
-`FilePreviewService` has static helpers that need no setup, and an instance that holds the state of a preview. `CodeHighlighter` colors code without any UI. All of them live in `Klyroo.Display.Core`, so this code runs in a console app as well as in Blazor.
+`FilePreviewService` has static helpers that need no setup, and an instance that holds the state of a preview. `CodeHighlighter` colors code without any UI. All of them live in `Klyroo.Display.Core`, so this code runs in a console app as well as in Blazor. Paste the blocks of this step one after the other in the `Program.cs` of a console app that has `Klyroo.Display.Core`:
 
 ```csharp
 using Klyroo.Display;
@@ -35,8 +35,6 @@ Console.WriteLine(FilePreviewService.FormatFileSize(1_572_864));     // 1.5 MB
 The highlighter takes a `CodeLanguage`. A name, an alias or a file extension that comes from outside, such as a Markdown fence or a file name, resolves to one:
 
 ```csharp
-using Klyroo.Display;
-
 var language = CodeHighlighter.ResolveFileName("Program.cs");       // CodeLanguage.CSharp
 if (language is { } known)
 {
@@ -50,8 +48,6 @@ if (language is { } known)
 The instance side is a small state machine. Opening a gallery, moving through it and closing it each raise `Changed`, which is how the Blazor provider knows to re-render:
 
 ```csharp
-using Klyroo.Display;
-
 var preview = new FilePreviewService();
 preview.Changed += () =>
     Console.WriteLine($"{preview.CurrentFile?.Name} ({preview.CurrentIndex + 1} of {preview.Files.Count})");
@@ -91,6 +87,8 @@ In `_Imports.razor`:
 @using Klyroo.Display
 ```
 
+Leave out a line that is already there.
+
 In `App.razor`, inside `<head>`:
 
 ```razor
@@ -99,14 +97,15 @@ In `App.razor`, inside `<head>`:
 <link rel="stylesheet" href="@Assets["_content/Klyroo.Display/klyroo-display.css"]" />
 ```
 
-The first two come from Klyroo.UI and define the theme tokens (`--klyroo-*`) and the base styles. `klyroo-display.css` holds the utility classes the components use, so without it they render unstyled. If your app compiles its own Tailwind, follow the Klyroo.UI documentation for importing the theme instead, see [Klyroo.UI](https://github.com/klyroo/klyroo-ui).
+The first two come from Klyroo.UI, so an app where it is already set up has them: add the third after them. They define the theme tokens (`--klyroo-*`) and the base styles. `klyroo-display.css` holds the utility classes the components use, so without it they render unstyled. If your app compiles its own Tailwind, follow the Klyroo.UI documentation for importing the theme instead, see [Klyroo.UI](https://github.com/klyroo/klyroo-ui).
 
 ## 5. Show the order
 
-Create `Components/Pages/Order.razor`, a page that shows a highlighted query with two emphasized lines, a masked API key, the attachments of the order and a button that opens the invoice:
+Create `Components/Pages/OrderPage.razor`, a page that shows a highlighted query with two emphasized lines, a masked API key, the attachments of the order and a button that opens the invoice:
 
 ```razor
 @page "/orders/1042"
+@rendermode InteractiveServer
 @inject FilePreviewService Preview
 
 <KlyCodeBlock Code="@Query" Language="CodeLanguage.Sql" Label="Query behind this order" LineNumbers
@@ -125,7 +124,9 @@ Create `Components/Pages/Order.razor`, a page that shows a highlighted query wit
     private readonly IReadOnlyList<FileListItem> _attachments =
     [
         new FilePreviewFile { Src = "/files/invoice-1042.pdf", Size = 183_204 },
-        new FileListItem(new FilePreviewFile { Src = "/files/packing-list.csv", Size = 2_048 }, Description: "Items to pack"),
+        new FileListItem(
+            new FilePreviewFile { Src = "/files/packing-list.csv", Size = 2_048, Content = "Item;Quantity\nLamp;2\nCable;5\n" },
+            Description: "Items to pack"),
     ];
 
     private void OpenInvoice() =>
@@ -137,33 +138,24 @@ A few things to notice:
 
 - `Language` is a `CodeLanguage`, so a misspelled language does not compile. Without it the block shows plain text. The label defaults to the language name.
 - `HighlightLines` takes line numbers counted from 1: a single line converts to a `CodeLineRange` by itself, and `new CodeLineRange(4, 5)` is a run. The emphasized lines get a neutral fill and an accent marker in the gutter, and the text you select and copy is still the code as given.
-- `KlySecretBlock` writes only the bullets and the last four characters to the page while the value is masked. Reveal and the copy buttons need an interactive page (step 6 sets that up).
+- `KlySecretBlock` writes only the bullets and the last four characters to the page while the value is masked. Reveal and the copy buttons need an interactive page: that is what `@rendermode` is for.
 - Each file in the list shows an extension badge and its size. A click opens the whole list as a gallery at that file, once a `KlyFilePreviewProvider` is mounted. Until then the name is a plain link to the file.
+- A CSV or text file is previewed from its `Content`, which you load yourself; `Src` is what Download gives. An image, a video or a PDF is loaded from `Src` by the browser.
 - `Preview.Open` only changes state. Nothing appears until a `KlyFilePreviewProvider` is mounted, which is the next step.
 
 ## 6. Mount the file preview provider
 
-Make the app interactive in `App.razor`:
+Add the provider once, at the end of `Components/Layout/MainLayout.razor`:
 
 ```razor
-<Routes @rendermode="InteractiveServer" />
+<KlyFilePreviewProvider @rendermode="InteractiveServer" />
 ```
 
-Then add the provider once, in `Components/Layout/MainLayout.razor`:
+Give it the render mode of your pages. In the default Blazor Web App the layout is static even when the page is interactive, and a provider without a render mode would then have its own `FilePreviewService`: `Preview.Open` would show nothing. When the whole app is interactive (`<Routes @rendermode="InteractiveServer" />` in `App.razor`), write `<KlyFilePreviewProvider />`. A provider that takes a delegate, such as `MarkdownRenderer`, cannot have a render mode of its own: put it in the interactive page, or make the whole app interactive.
 
-```razor
-@inherits LayoutComponentBase
+Run the app and open `/orders/1042`. The query is colored with two lines emphasized, the key is masked until you click Reveal, a click on an attachment opens the gallery, and the button opens a drawer with the invoice in the browser's PDF viewer. Put a PDF of your own at `wwwroot/files/invoice-1042.pdf` before you build: without it the drawer opens, but its frame shows the "not found" page of your app.
 
-<main>
-    @Body
-</main>
-
-<KlyFilePreviewProvider />
-```
-
-The provider and the page must share the same `FilePreviewService` instance, and they only do when both render in the same interactive scope. With interactivity set globally on `<Routes />`, the layout is interactive and this works as written. If you set a render mode per page instead, place `<KlyFilePreviewProvider />` inside that page.
-
-Run the app and open `/orders/1042`. The query is colored with two lines emphasized, the key is masked until you click Reveal, a click on an attachment opens the gallery, and the button opens a drawer with the invoice in the browser's PDF viewer. The files do not need to exist for you to see the overlay and its header.
+When a component shows but does nothing, look at the log of the app first: in Development it names the most common mistakes and the line that fixes them. The [FAQ](faq.md#troubleshooting) has the rest.
 
 ## Next steps
 

@@ -6,9 +6,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- In Development, Klyroo.Display writes to the log a preview opened when no `KlyFilePreviewProvider` shares its `FilePreviewService`, which shows nothing.
+
 ### Changed
 
 - Reviewed the German (`de`) text set in `DisplayLocales` (Blazor and MAUI) and added `"de"` to `DisplayLocales.ReviewedCodes`.
+- The getting started guide can be followed as written: the page has a render mode, the CSV attachment has content to preview, and the provider is added to the layout instead of replacing it.
+- The docs give `KlyFilePreviewProvider` the render mode of the pages when it is in the layout. Without it, in the default Blazor Web App, the provider has its own services and the preview never opens.
+- A `KlyFilePreviewProvider` used without `AddKlyrooDisplay()` throws an error that names the call.
 
 ### Fixed
 

@@ -65,7 +65,7 @@ To use the library in an app:
 - **`Klyroo.Display.Core`** alone (code highlighting, file kinds, CSV parsing, sizes) runs in any .NET 10 or .NET 11 app.
 - **A Blazor app** for `Klyroo.Display`: a Blazor Web App or a .NET MAUI Blazor Hybrid app. The code, secret and file list blocks render in static server rendering; the media players, copy buttons, the Reveal toggle, Show more and the file preview need an interactive render mode. In a WebAssembly or Auto app, register the services in the server project and in the `.Client` project.
 - **Klyroo.UI set up in the app.** `Klyroo.Display` brings the Klyroo.UI package, and `AddKlyrooDisplay()` registers its services, but the layout still needs the Klyroo.UI stylesheets in `<head>` and `<KlyApp>` around the body, as described in the [Klyroo.UI installation](https://github.com/klyroo/klyroo-ui#installation).
-- **`<KlyFilePreviewProvider>` in the layout** to open file previews, and a secure context (HTTPS or `localhost`) for the copy buttons, which use the clipboard API.
+- **`<KlyFilePreviewProvider @rendermode="InteractiveServer" />` in the layout**, with the render mode of your pages, to open file previews (no render mode when the whole app is interactive), and a secure context (HTTPS or `localhost`) for the copy buttons, which use the clipboard API.
 - **A browser with the native popover API**, which Klyroo.UI uses: Chrome and Edge 114, Safari 17 or Firefox 125, or later. In a .NET MAUI app, that means iOS or Mac Catalyst 17, or an Android System WebView 114 or later.
 - **Network access on the first build** only if your app self-hosts web fonts (`KlyrooFont`), uses icons outside the built-in set, or compiles Tailwind (`KlyrooTailwind`): the build downloads them once and caches them under `obj/klyroo`. Node.js is not needed.
 
@@ -145,7 +145,7 @@ In a Blazor page:
 }
 ```
 
-To preview files, add `<KlyFilePreviewProvider />` once to an interactive layout, inject `FilePreviewService` where you need it and call `Open`. [Getting started](https://github.com/klyroo/klyroo-display/blob/main/docs/getting-started.md) builds that end to end.
+To preview files, add `<KlyFilePreviewProvider @rendermode="InteractiveServer" />` once to the layout, inject `FilePreviewService` where you need it and call `Open`. [Getting started](https://github.com/klyroo/klyroo-display/blob/main/docs/getting-started.md) builds that end to end.
 
 ## Documentation
 

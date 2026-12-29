@@ -17,7 +17,7 @@ Troubleshooting, known limitations and common questions. Each problem is explain
 ### `FilePreviewService.Open` does nothing
 
 **Cause:** there is no mounted `KlyFilePreviewProvider` that shares the service instance with your code, or the gallery you passed is empty (an empty list is ignored). With a per-page render mode, a provider in a static layout is a different instance from the one in your interactive page.
-**Fix:** place `<KlyFilePreviewProvider />` once, in an interactive layout or in the interactive page, and check `FilePreviewService.IsMounted`.
+**Fix:** add `<KlyFilePreviewProvider @rendermode="InteractiveServer" />` to the layout, with the render mode of your pages, or `<KlyFilePreviewProvider />` to the interactive page or to an app that is interactive everywhere. `FilePreviewService.IsMounted` says whether a provider shares the service, and in Development the log says when a file opens without one.
 
 ### A CSV, Markdown or text preview is empty
 
