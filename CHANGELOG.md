@@ -10,6 +10,10 @@ All notable changes to this project are documented in this file. The format is b
 
 - Reviewed the German (`de`) text set in `DisplayLocales` (Blazor and MAUI) and added `"de"` to `DisplayLocales.ReviewedCodes`.
 
+### Fixed
+
+- A click on a file of `KlyFileList` could open the preview and also leave the page for the address of the file: when the provider was mounted after the list, and in an app whose pages are interactive one by one, where the enhanced navigation of Blazor handles the click first. The list now follows the provider, and its links have `data-enhance-nav="false"`.
+
 ## [0.1.0-preview.3]
 
 ### Added

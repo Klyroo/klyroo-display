@@ -109,14 +109,28 @@ public sealed partial class FilePreviewService
     public FilePreviewFile? CurrentFile =>
         IsOpen && CurrentIndex >= 0 && CurrentIndex < _files.Count ? _files[CurrentIndex] : null;
 
+    // Set by AddKlyrooDisplay() in Development, to say when a preview opens and no provider shows it.
+    internal Action? Opened { get; set; }
+
+    private bool _served;
+
+    // Open, and no provider has ever been mounted in this scope.
+    internal bool IsUnseen => IsOpen && !_served && Changed is null;
+
+    // Raised when a provider mounts or leaves: a file list rendered before the provider of the layout has to turn its links into preview buttons.
+    internal event Action? MountedChanged;
+
     internal void AttachProvider()
     {
+        _served = true;
         IsMounted = true;
+        MountedChanged?.Invoke();
     }
 
     internal void DetachProvider()
     {
         IsMounted = false;
+        MountedChanged?.Invoke();
     }
 
     /// <summary>Opens a single file in the preview.</summary>
@@ -142,6 +156,7 @@ public sealed partial class FilePreviewService
         CurrentIndex = Math.Clamp(_options.Index, 0, _files.Count - 1);
         IsOpen = true;
         Changed?.Invoke();
+        Opened?.Invoke();
     }
 
     /// <summary>Closes the preview. Does nothing when it is already closed.</summary>
