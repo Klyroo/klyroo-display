@@ -177,6 +177,22 @@ const TABBABLE =
 
 let trap = null;
 
+// A page shown in a frame of the dialog can take the focus by itself (the "not found" page of a Blazor app focuses its title, when the file
+// is missing), and its keys never reach the dialog. Escape is passed on, unless that page uses it. The other keys stay with the page.
+function onFrameKeyDown(event) {
+  if (event.key !== 'Escape' || event.defaultPrevented || !trap) return;
+  trap.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));
+}
+
+function listenToFrame(frame) {
+  try {
+    // The same listener added twice to a window is there once.
+    frame.contentWindow?.addEventListener('keydown', onFrameKeyDown);
+  } catch {
+    // Another origin, or the PDF viewer of the browser: its keys cannot be read.
+  }
+}
+
 function tabbables(root) {
   return [...root.querySelectorAll(TABBABLE)].filter((el) => !el.closest('[inert]') && el.getClientRects().length > 0);
 }
@@ -211,17 +227,24 @@ export function trapFocus(element) {
   const onFocusIn = (event) => {
     if (!element.contains(event.target)) (tabbables(element)[0] ?? element).focus();
   };
+  // A frame loads after the opening, and again when the gallery shows another file. "load" does not bubble: it is captured.
+  const onLoad = (event) => {
+    if (event.target instanceof HTMLIFrameElement) listenToFrame(event.target);
+  };
   element.addEventListener('keydown', onKeyDown);
+  element.addEventListener('load', onLoad, true);
   document.addEventListener('focusin', onFocusIn);
-  trap = { element, onKeyDown, onFocusIn, returnTo };
+  trap = { element, onKeyDown, onLoad, onFocusIn, returnTo };
+  element.querySelectorAll('iframe').forEach(listenToFrame);
 }
 
 /** Stops trapping and, unless `restore` is false, focuses the element that had the focus before the trap, if it is still in the page. */
 export function releaseFocus(restore = true) {
   if (!trap) return;
-  const { element, onKeyDown, onFocusIn, returnTo } = trap;
+  const { element, onKeyDown, onLoad, onFocusIn, returnTo } = trap;
   trap = null;
   element.removeEventListener('keydown', onKeyDown);
+  element.removeEventListener('load', onLoad, true);
   document.removeEventListener('focusin', onFocusIn);
   if (restore && returnTo?.isConnected) returnTo.focus();
 }

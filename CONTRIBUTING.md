@@ -80,6 +80,7 @@ flowchart LR
 ```bash
 dotnet build Klyroo.Display.slnx -c Release
 dotnet test Klyroo.Display.slnx -c Release --no-build
+node --test tests/js/*.test.mjs                           # the focus trap of the file preview
 dotnet format Klyroo.Display.slnx --include src/ tests/   # fix formatting of the files you touched
 ```
 
@@ -99,7 +100,7 @@ The controls keep the type names of the Blazor components in the namespace `Klyr
 ## The stylesheet and the media module
 
 - `src/Klyroo.Display/wwwroot/klyroo-display.css` is generated: the Tailwind CSS v4 theme variables and the utility classes that the sources of `src/Klyroo.Display` use, so an app needs no Tailwind build of its own. Do not edit it by hand. When your change adds or removes a utility class, run `build/build-css.sh` and commit the stylesheet with the change. The script compiles with the Tailwind CLI 4.3.5 that the Klyroo.UI build caches under `~/.klyroo/tailwind/` (building the documentation site fetches it), and its header explains how to point it at another binary.
-- `src/Klyroo.Display/wwwroot/klyroo-display-media.js` is readable source: it drives the media element of the players and the focus trap of the file preview. Edit it directly and keep its exports. The repository has no JavaScript test runner, and the bUnit tests only stub the module, so describe in the pull request how you checked a change in a browser.
+- `src/Klyroo.Display/wwwroot/klyroo-display-media.js` is readable source: it drives the media element of the players and the focus trap of the file preview. Edit it directly and keep its exports. `tests/js` covers the frame of the preview with fake elements, and the bUnit tests only stub the module, so describe in the pull request how you checked a change in a browser.
 
 ## Documentation site
 
