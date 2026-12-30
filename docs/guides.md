@@ -9,6 +9,7 @@ Task-oriented recipes. Each one is complete and compiled against the current cod
 - [Open files from an attachment list](#open-files-from-an-attachment-list)
 - [Reveal a long file list a few files at a time](#reveal-a-long-file-list-a-few-files-at-a-time)
 - [Preview a gallery with a converted Office document](#preview-a-gallery-with-a-converted-office-document)
+- [Add buttons to the preview and choose its container](#add-buttons-to-the-preview-and-choose-its-container)
 - [Preview CSV, Markdown and text that you already hold](#preview-csv-markdown-and-text-that-you-already-hold)
 - [Display untrusted files](#display-untrusted-files)
 - [Limit how many times a clip can be started](#limit-how-many-times-a-clip-can-be-started)
@@ -154,6 +155,39 @@ Goal: open a Word document and an image in one overlay, with the document shown 
 The provider cannot render `.docx`, so `Rendition` points at a PDF that stands in for it. The header shows a notice that the preview is converted and offers the original for download. With a `PdfPage`, the browser viewer opens on that page, unless the URL already contains a `#` fragment. With no `Mode`, the container comes from `ResolveContainer`: a drawer here, because the gallery contains a PDF. `Loop = true` makes Previous and Next wrap around.
 
 Mount one `KlyFilePreviewProvider`, with the render mode of your pages, for the overlay to appear: see [Getting started](getting-started.md#6-mount-the-file-preview-provider).
+
+## Add buttons to the preview and choose its container
+
+Goal: let the user approve the file they are reading, and open it over the whole window.
+
+```razor
+<KlyButton Label="Review the contract" OnClick="Review" />
+
+@code {
+    private void Review() => Preview.Open(
+        new FilePreviewFile
+        {
+            Src = "/files/contract.pdf",
+            Name = "contract.pdf",
+            Actions =
+            [
+                new FilePreviewAction { Label = "Approve", Icon = "check", OnSelect = ApproveAsync },
+                new FilePreviewAction { Label = "Open the case", Href = "/cases/42" },
+            ],
+        },
+        new FilePreviewOptions { Mode = FilePreviewContainer.Fullscreen });
+
+    private Task ApproveAsync(FilePreviewFile file)
+    {
+        Preview.Close();
+        return Task.CompletedTask;
+    }
+}
+```
+
+A `FilePreviewAction` shows in the header while its file is shown, so each file of a gallery has its own. With an `Href` it is a link, and `OnSelect` still runs on click.
+
+`Mode` is a `FilePreviewContainer`: `Modal` is a centered dialog, `Drawer` a panel at the end edge and `Fullscreen` the whole window. Without a `Mode`, a gallery that contains a PDF, a CSV, a Markdown or a text file opens in a drawer, and any other in a modal.
 
 ## Preview CSV, Markdown and text that you already hold
 

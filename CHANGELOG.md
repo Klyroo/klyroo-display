@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- A guide to add buttons to the file preview and choose its container.
+
 ### Fixed
 
 - Escape closes the preview of `KlyFilePreviewProvider` when the page in its PDF frame has taken the focus, such as the "not found" page of a Blazor app when the file is missing. A page of another origin and the PDF viewer of the browser keep their keys.
