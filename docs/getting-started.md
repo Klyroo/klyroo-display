@@ -159,6 +159,7 @@ When a component shows but does nothing, look at the log of the app first: in De
 
 ## Next steps
 
+- A complete program to run from a clone of the repository, `dotnet run --project examples/FilePreviewCoreExample`: [`FilePreviewCoreExample`](https://github.com/Klyroo/klyroo-display/tree/main/examples/FilePreviewCoreExample) shows file kinds and sizes, a refused URL, a parsed CSV file, a gallery and highlighted code, without a page.
 - [Guides](guides.md) for code samples, secrets, file lists, galleries, CSV preview, play limits and testing.
 - [Concepts](concepts.md) for how the components, the highlighter, the service and the provider fit together.
 - [Platforms](platforms.md) for render modes, .NET MAUI and NativeAOT.
