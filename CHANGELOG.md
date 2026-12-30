@@ -11,6 +11,10 @@ All notable changes to this project are documented in this file. The format is b
 - A guide to add buttons to the file preview and choose its container.
 - `examples/FilePreviewCoreExample` is a complete scenario: file kinds and sizes, a refused URL, a parsed CSV file, a gallery and highlighted code, without a page. CI publishes it with NativeAOT, with the whole library, and runs it, and the getting started guide points to it.
 
+### Changed
+
+- `Klyroo.Display.Maui` declares Mac Catalyst 17 as its minimum instead of 15: the current .NET tools refuse to build an app for an older one. iOS stays at 15.
+
 ### Fixed
 
 - Escape closes the preview of `KlyFilePreviewProvider` when the page in its PDF frame has taken the focus, such as the "not found" page of a Blazor app when the file is missing. A page of another origin and the PDF viewer of the browser keep their keys.
