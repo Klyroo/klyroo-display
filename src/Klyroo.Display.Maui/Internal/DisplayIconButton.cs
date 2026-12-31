@@ -12,7 +12,7 @@ internal sealed class DisplayIconButton : Border
         BackgroundColor = Colors.Transparent;
         HorizontalOptions = LayoutOptions.End;
         VerticalOptions = LayoutOptions.Center;
-        Icon = new KlyIcon { Name = iconName, Size = KlySize.Sm, IconColor = color ?? KlyTheme.TextMuted, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+        Icon = new KlyIcon { Name = iconName, Size = KlySize.Sm, IconColor = color ?? KlyMauiTheme.TextMuted, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
         Content = Icon;
         SemanticProperties.SetDescription(this, description);
         DisplayUi.Tap(this, () => Clicked?.Invoke(this, EventArgs.Empty));

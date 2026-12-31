@@ -1169,7 +1169,7 @@ public class MediaTests
         var (player, _) = Video();
 
         Assert.Equal(Colors.Black, player.BackgroundColor);
-        Assert.Equal(KlyTheme.Radius * 0.75, ((Microsoft.Maui.Controls.Shapes.RoundRectangle)player.StrokeShape!).CornerRadius.TopLeft);
+        Assert.Equal(KlyMauiTheme.Radius * 0.75, ((Microsoft.Maui.Controls.Shapes.RoundRectangle)player.StrokeShape!).CornerRadius.TopLeft);
         Assert.Equal(40, player.Bar.Play.WidthRequest);
     }
 

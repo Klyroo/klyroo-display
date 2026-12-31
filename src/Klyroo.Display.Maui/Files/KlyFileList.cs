@@ -116,7 +116,7 @@ public class KlyFileList : Border
 
         if (!string.IsNullOrEmpty(Title))
         {
-            var heading = DisplayUi.NewLabel(14, KlyTheme.TextHighlighted, FontAttributes.Bold);
+            var heading = DisplayUi.NewLabel(14, KlyMauiTheme.TextHighlighted, FontAttributes.Bold);
             heading.Text = Title;
             _body.Add(heading);
         }
@@ -148,9 +148,9 @@ public class KlyFileList : Border
             : (file.Size is { } only ? FilePreviewService.FormatFileSize(only, culture, DisplayTexts.Current.FileSizeUnits) : null);
 
         var badge = BuildBadge(item, name);
-        var title = DisplayUi.NewLabel(14, KlyTheme.TextHighlighted, FontAttributes.None, LineBreakMode.TailTruncation);
+        var title = DisplayUi.NewLabel(14, KlyMauiTheme.TextHighlighted, FontAttributes.None, LineBreakMode.TailTruncation);
         title.Text = name;
-        var description = DisplayUi.NewLabel(12, KlyTheme.TextMuted, FontAttributes.None, LineBreakMode.TailTruncation);
+        var description = DisplayUi.NewLabel(12, KlyMauiTheme.TextMuted, FontAttributes.None, LineBreakMode.TailTruncation);
         DisplayUi.Show(description, detail);
         var body = new VerticalStackLayout { VerticalOptions = LayoutOptions.Center, Children = { title, description } };
 
@@ -158,7 +158,7 @@ public class KlyFileList : Border
         main.Add(badge, 0);
         main.Add(body, 1);
 
-        var metaLabel = DisplayUi.NewLabel(12, KlyTheme.TextMuted, FontAttributes.None, LineBreakMode.NoWrap);
+        var metaLabel = DisplayUi.NewLabel(12, KlyMauiTheme.TextMuted, FontAttributes.None, LineBreakMode.NoWrap);
         metaLabel.VerticalOptions = LayoutOptions.Center;
         DisplayUi.Show(metaLabel, meta);
 
@@ -176,18 +176,18 @@ public class KlyFileList : Border
     private static Border BuildBadge(FileListItem item, string name)
     {
         var badge = new Border { StrokeThickness = 0, HeightRequest = 24, MinimumWidthRequest = 32, Padding = new Thickness(6, 0), VerticalOptions = LayoutOptions.Center };
-        badge.SetRadius(KlyTheme.RadiusOf(1));
+        badge.SetRadius(KlyMauiTheme.RadiusOf(1));
         KlyThemeColor text;
         if (item.Tone is { } tone)
         {
-            var set = KlyTheme.Resolve(tone);
+            var set = KlyMauiTheme.Resolve(tone);
             badge.SetThemeColor(VisualElement.BackgroundColorProperty, set.Fill.WithAlpha(0.10f));
             text = set.Text;
         }
         else
         {
-            badge.SetThemeColor(VisualElement.BackgroundColorProperty, KlyTheme.BackgroundMuted);
-            text = KlyTheme.TextHighlighted;
+            badge.SetThemeColor(VisualElement.BackgroundColorProperty, KlyMauiTheme.BackgroundMuted);
+            text = KlyMauiTheme.TextHighlighted;
         }
 
         if (!string.IsNullOrEmpty(item.Icon))

@@ -112,7 +112,7 @@ internal sealed class DisplayCodeView : ContentView
         if (_lineNumbers) row.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
         row.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
 
-        if (highlighted) row.SetThemeColor(BackgroundColorProperty, KlyTheme.BackgroundAccented);
+        if (highlighted) row.SetThemeColor(BackgroundColorProperty, KlyMauiTheme.BackgroundAccented);
 
         // The marker of the gutter: the primary color on an emphasized line, nothing on the others.
         var marker = new BoxView { WidthRequest = 2, Color = Colors.Transparent };
@@ -122,7 +122,7 @@ internal sealed class DisplayCodeView : ContentView
         var column = 1;
         if (_lineNumbers)
         {
-            gutter = NewCodeLabel(KlyTheme.TextDimmed);
+            gutter = NewCodeLabel(KlyMauiTheme.TextDimmed);
             gutter.Text = number.ToString(System.Globalization.CultureInfo.InvariantCulture);
             gutter.HorizontalTextAlignment = TextAlignment.End;
             gutter.WidthRequest = digits * 8 + 10;
@@ -141,7 +141,7 @@ internal sealed class DisplayCodeView : ContentView
 
     private Label NewCodeLabel(KlyThemeColor? color = null)
     {
-        var label = DisplayUi.NewLabel(12, color ?? KlyTheme.TextHighlighted, FontAttributes.None, _wrap ? LineBreakMode.WordWrap : LineBreakMode.NoWrap);
+        var label = DisplayUi.NewLabel(12, color ?? KlyMauiTheme.TextHighlighted, FontAttributes.None, _wrap ? LineBreakMode.WordWrap : LineBreakMode.NoWrap);
         label.FontFamily = DisplayUi.MonoFont();
         return label;
     }

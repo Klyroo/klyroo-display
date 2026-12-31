@@ -8,6 +8,9 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Added
 
+- `FilePreviewService.AttachProvider()` is now public and returns an idempotent `IDisposable` registration (with reference counting across mounted providers), allowing native `.NET MAUI` (`Klyroo.Display.Maui`) and custom preview hosts to mark `IsMounted` cleanly.
+- `CodeHighlighter` adds 15 new built-in dependency-free lexers (28 total): `Toml`, `Rust`, `Go`, `Java`, `C`, `Cpp`, `Kotlin`, `Swift`, `PowerShell`, `Dockerfile`, `Diff`, `Markdown`, `GraphQL`, `Ini` and `Http`, plus well-known extensionless file resolution (`Dockerfile`, `Containerfile`, `.env`, `.editorconfig`, `.gitconfig`).
+- `CodeHighlighter` extensibility & zero-allocation APIs: `CodeLanguageId`, `CodeTokenSpan`, `ICodeTokenSink`, `ICodeLanguageScanner`, `CodeHighlightOptions`, `CodeHighlighter.Register` / `Unregister`, `ResolveLanguageId` / `ResolveFileNameId`, and allocation-free `TokenizeSpans(...)` overloads.
 - A guide to add buttons to the file preview and choose its container.
 - `examples/FilePreviewCoreExample` is a complete scenario: file kinds and sizes, a refused URL, a parsed CSV file, a gallery and highlighted code, without a page. CI publishes it with NativeAOT, with the whole library, and runs it, and the getting started guide points to it.
 

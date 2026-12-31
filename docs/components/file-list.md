@@ -58,7 +58,7 @@ FilePreviewService.Open and OpenGallery only change state, and nothing appears u
 
 <div class="flex flex-wrap gap-2">
     <KlyButton Label="Open a gallery" OnClick="OpenGallery" />
-    <KlyButton Label="Open one file" Variant="ButtonVariant.Outline" OnClick="OpenOne" />
+    <KlyButton Label="Open one file" Variant="KlyButtonVariant.Outline" OnClick="OpenOne" />
 </div>
 
 @code {

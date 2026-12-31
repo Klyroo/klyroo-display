@@ -9,14 +9,14 @@ internal sealed class DisplayTextAction : Border
 
     public DisplayTextAction(string? iconName, string? text, KlyThemeColor? color = null, bool iconAfter = false)
     {
-        var tone = color ?? KlyTheme.TextMuted;
+        var tone = color ?? KlyMauiTheme.TextMuted;
         StrokeThickness = 0;
         Padding = new Thickness(8, 0);
         MinimumHeightRequest = 40;
         BackgroundColor = Colors.Transparent;
         HorizontalOptions = LayoutOptions.Start;
         VerticalOptions = LayoutOptions.Center;
-        this.SetRadius(KlyTheme.RadiusOf(1));
+        this.SetRadius(KlyMauiTheme.RadiusOf(1));
 
         _icon = new KlyIcon { Name = iconName ?? "", Size = KlySize.Sm, IconColor = tone, VerticalOptions = LayoutOptions.Center, IsVisible = iconName is not null };
         _label = DisplayUi.NewLabel(12, tone, FontAttributes.None, LineBreakMode.TailTruncation);

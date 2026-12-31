@@ -88,13 +88,13 @@ public class BlockTests
     [InlineData(CodeTokenKind.Tag, "error")]
     public void Token_colors_are_the_text_tokens_of_the_semantic_colors(CodeTokenKind kind, string color)
     {
-        Assert.Equal(KlyTheme.Resolve(color).Text, DisplayCodeLines.ColorOf(kind));
+        Assert.Equal(KlyMauiTheme.Resolve(color).Text, DisplayCodeLines.ColorOf(kind));
     }
 
     [Fact]
     public void Token_colors_for_comment_punctuation_and_plain_text()
     {
-        Assert.Equal(KlyTheme.TextMuted, DisplayCodeLines.ColorOf(CodeTokenKind.Comment));
+        Assert.Equal(KlyMauiTheme.TextMuted, DisplayCodeLines.ColorOf(CodeTokenKind.Comment));
         Assert.Equal(DisplayUi.TextToned, DisplayCodeLines.ColorOf(CodeTokenKind.Punctuation));
         Assert.Null(DisplayCodeLines.ColorOf(CodeTokenKind.Plain));
     }
@@ -204,7 +204,7 @@ public class BlockTests
         var block = new KlyCodeBlock { Code = "x" };
 
         Assert.Equal(1, block.StrokeThickness);
-        Assert.Equal(KlyTheme.Radius, ((Microsoft.Maui.Controls.Shapes.RoundRectangle)block.StrokeShape!).CornerRadius.TopLeft);
+        Assert.Equal(KlyMauiTheme.Radius, ((Microsoft.Maui.Controls.Shapes.RoundRectangle)block.StrokeShape!).CornerRadius.TopLeft);
         Assert.Equal(new Thickness(16), block.Padding);
         Assert.Equal(LayoutOptions.Fill, block.HorizontalOptions);
     }

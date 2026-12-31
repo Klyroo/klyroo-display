@@ -29,12 +29,12 @@ internal sealed class MediaControlBar : ContentView
         _captionsOn = captionsOn;
 
         var texts = DisplayTexts.Current;
-        var text = video ? White.WithAlpha(0.9f) : KlyTheme.TextMuted;
+        var text = video ? White.WithAlpha(0.9f) : KlyMauiTheme.TextMuted;
         var playIcon = video ? White : DisplayUi.PrimaryContrast;
         var playFill = video ? White.WithAlpha(0.15f) : DisplayUi.PrimaryFill;
         var trackFill = DisplayUi.PrimaryFill;
-        var trackRest = video ? White.WithAlpha(0.25f) : KlyTheme.BackgroundAccented;
-        var badgeFill = video ? White.WithAlpha(0.15f) : KlyTheme.BackgroundMuted;
+        var trackRest = video ? White.WithAlpha(0.25f) : KlyMauiTheme.BackgroundAccented;
+        var badgeFill = video ? White.WithAlpha(0.15f) : KlyMauiTheme.BackgroundMuted;
 
         Play = new MediaButton(KlyIconNames.Play, texts.Play, playIcon, iconScale: 0.9, circleSize: 32, circleFill: playFill);
         Play.Clicked += (_, _) => _ = _player.TogglePlayAsync();
@@ -87,7 +87,7 @@ internal sealed class MediaControlBar : ContentView
         Download = new MediaButton(DisplayIcons.Download, texts.Download, text);
         Download.Clicked += (_, _) => _ = _player.DownloadAsync();
 
-        LockIcon = new KlyIcon { Name = DisplayIcons.Lock, Size = KlySize.Sm, IconColor = video ? White : KlyTheme.Resolve(KlyColor.Warning).Text, VerticalOptions = LayoutOptions.Center };
+        LockIcon = new KlyIcon { Name = DisplayIcons.Lock, Size = KlySize.Sm, IconColor = video ? White : KlyMauiTheme.Resolve(KlyColor.Warning).Text, VerticalOptions = LayoutOptions.Center };
         LockedText = DisplayUi.NewLabel(12, text, FontAttributes.Bold, LineBreakMode.NoWrap);
         LockedText.VerticalOptions = LayoutOptions.Center;
         LockedTime = DisplayUi.NewLabel(12, text, FontAttributes.None, LineBreakMode.NoWrap);
