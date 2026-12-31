@@ -3,7 +3,7 @@ using Klyroo.UI.Theming;
 namespace Klyroo.Display;
 
 /// <summary>Per-instance class overrides of <see cref="KlyCodeBlock"/> slots.</summary>
-public sealed record CodeBlockUi : ISlotOverrides
+public sealed record CodeBlockUi : IKlySlotOverrides
 {
     /// <summary>Classes merged into the <c>root</c> slot of <see cref="KlyCodeBlock"/>, after the theme and the app configuration.</summary>
     public string? Root { get; init; }
@@ -46,7 +46,7 @@ public sealed record CodeBlockUi : ISlotOverrides
     /// <summary>Classes merged into the <c>tokenPunctuation</c> slot of <see cref="KlyCodeBlock"/>, after the theme and the app configuration.</summary>
     public string? TokenPunctuation { get; init; }
 
-    string? ISlotOverrides.For(string slot) => slot switch
+    string? IKlySlotOverrides.For(string slot) => slot switch
     {
         "root" => Root,
         "header" => Header,

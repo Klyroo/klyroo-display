@@ -24,7 +24,7 @@ public class KlyFilePreviewProvider : ContentView
     public static readonly BindableProperty CsvMaxRowsProperty = BindableProperty.Create(nameof(CsvMaxRows), typeof(int), typeof(KlyFilePreviewProvider), 200, propertyChanged: (b, _, _) => ((KlyFilePreviewProvider)b).RebuildStage());
 
     private readonly KlyModal _modal = new() { Size = KlySize.Xl };
-    private readonly KlySlideover _drawer = new() { Side = SlideoverSide.Right };
+    private readonly KlySlideover _drawer = new() { Side = KlySlideoverSide.Right };
     private readonly VerticalStackLayout _body = new() { Spacing = 12 };
     private readonly FlexLayout _toolbar = new() { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap, AlignItems = Microsoft.Maui.Layouts.FlexAlignItems.Center };
     private readonly Border _banner = new() { StrokeThickness = 0, Padding = new Thickness(12, 6), IsVisible = false };

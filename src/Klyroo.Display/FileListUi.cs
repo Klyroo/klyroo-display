@@ -3,7 +3,7 @@ using Klyroo.UI.Theming;
 namespace Klyroo.Display;
 
 /// <summary>Per-instance class overrides of <see cref="KlyFileList"/> slots.</summary>
-public sealed record FileListUi : ISlotOverrides
+public sealed record FileListUi : IKlySlotOverrides
 {
     /// <summary>Classes merged into the <c>root</c> slot of <see cref="KlyFileList"/>, after the theme and the app configuration.</summary>
     public string? Root { get; init; }
@@ -36,7 +36,7 @@ public sealed record FileListUi : ISlotOverrides
     /// <summary>Classes merged into the <c>moreIcon</c> slot of <see cref="KlyFileList"/>, after the theme and the app configuration.</summary>
     public string? MoreIcon { get; init; }
 
-    string? ISlotOverrides.For(string slot) => slot switch
+    string? IKlySlotOverrides.For(string slot) => slot switch
     {
         "root" => Root,
         "title" => Title,

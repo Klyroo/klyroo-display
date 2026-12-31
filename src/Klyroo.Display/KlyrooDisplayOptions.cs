@@ -9,8 +9,10 @@ namespace Klyroo.Display;
 /// (<see cref="KlyrooOptions.Extension{T}"/>). Configure it with <c>services.AddKlyrooDisplay(d =&gt; ...)</c>, in code shared by the
 /// server and the WebAssembly client.
 /// </summary>
-public sealed class KlyrooDisplayOptions
+public sealed class KlyrooDisplayOptions : Klyroo.UI.Theming.IKlyThemeExtension
 {
+    IEnumerable<Klyroo.UI.Theming.ComponentTheme> Klyroo.UI.Theming.IKlyThemeExtension.AllThemes => [CodeBlock, SecretBlock, FileList];
+
     /// <summary>Creates the options with the built-in texts of <see cref="DisplayLocales"/>.</summary>
     public KlyrooDisplayOptions() { }
 

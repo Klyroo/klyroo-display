@@ -3,7 +3,7 @@ using Klyroo.UI.Theming;
 namespace Klyroo.Display;
 
 /// <summary>Per-instance class overrides of <see cref="KlySecretBlock"/> slots.</summary>
-public sealed record SecretBlockUi : ISlotOverrides
+public sealed record SecretBlockUi : IKlySlotOverrides
 {
     /// <summary>Classes merged into the <c>root</c> slot of <see cref="KlySecretBlock"/>, after the theme and the app configuration.</summary>
     public string? Root { get; init; }
@@ -24,7 +24,7 @@ public sealed record SecretBlockUi : ISlotOverrides
     /// <summary>Classes merged into the <c>pre</c> slot of <see cref="KlySecretBlock"/>, after the theme and the app configuration.</summary>
     public string? Pre { get; init; }
 
-    string? ISlotOverrides.For(string slot) => slot switch
+    string? IKlySlotOverrides.For(string slot) => slot switch
     {
         "root" => Root,
         "header" => Header,
