@@ -4,7 +4,7 @@
 
 ## Klyroo.Display.Core
 
-Static classes and extensions (2) · Classes (4) · Records (4) · Structs (2) · Enums (7)
+Static classes and extensions (2) · Classes (4) · Records (5) · Structs (4) · Interfaces (2) · Enums (7)
 
 ### Static classes and extensions
 
@@ -12,26 +12,40 @@ Static classes and extensions (2) · Classes (4) · Records (4) · Structs (2) �
 
 `Klyroo.Display` · service
 
-A dependency-free syntax highlighter: it splits source code into `CodeToken` slices of a category, with hand-written scanners (no regular expressions, no reflection), so it is safe to trim and to compile ahead of time.
+A dependency-free syntax highlighter: it splits source code into `CodeToken` or allocation-free `CodeTokenSpan` slices of a category, with hand-written scanners (no regular expressions, no reflection), so it is safe to trim and to compile ahead of time. Custom languages can be registered at runtime through `CodeHighlighter.Register`.
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `const MaxLength = 100000` | `int` | The longest code, in characters, that is highlighted (`100000`). A longer code is returned as one plain token. |
-| `const MaxLines = 5000` | `int` | The largest number of lines of a code that is highlighted (`5000`). A longer code is returned as one plain token. |
+| `const MaxLength = 100000` | `int` | The longest code, in characters, that is highlighted by default (`100000`). A longer code is returned as one plain token. |
+| `const MaxLines = 5000` | `int` | The largest number of lines of a code that is highlighted by default (`5000`). A longer code is returned as one plain token. |
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
-| `static Languages` | `IReadOnlyList<CodeLanguage>` | Every supported language, in alphabetical order of `CodeHighlighter.Name`. |
+| `static Languages` | `IReadOnlyList<CodeLanguage>` | Every built-in supported language, in alphabetical order of `CodeHighlighter.Name`. |
 
 | Method | Returns | Description |
 | :--- | :--- | :--- |
 | `static CanHighlight(string? code, CodeLanguage? language)` | `bool` | Whether `CodeHighlighter.Tokenize` would highlight this code: the language is set and the code is within the size caps. |
+| `static CanHighlight(string? code, CodeLanguage? language, CodeHighlightOptions? options)` | `bool` | Whether `CodeHighlighter.Tokenize` would highlight this code under `options`. |
+| `static CanHighlight(string? code, CodeLanguageId language, CodeHighlightOptions? options = null)` | `bool` | Whether `CodeHighlighter.Tokenize` would highlight this code for a built-in or custom language. |
 | `static Highlight(string code, CodeLanguage language)` | `string` | Highlights a code as HTML-safe markup, for a page that is not rendered by Blazor (an e-mail, a static site, a PDF). Text that has a category is wrapped in `<span data-token="keyword">` (`keyword`, `string`, `number`, `comment`, `type`, `function`, `property`, `tag` or `punctuation`), and plain text is bare. Every character of the code is escaped, so the result can be placed inside an element as it is. The spans carry no style: color them with your own CSS on `[data-token]`. |
-| `static Name(CodeLanguage language)` | `string` | The canonical lowercase name of a language (`csharp`, `typescript`), as it is written in a `language-` class and a code block label. |
-| `static ResolveFileName(string? fileNameOrUrl)` | `CodeLanguage?` | Maps a file name or URL to a `CodeLanguage`, from its extension. |
-| `static ResolveLanguage(string? languageOrExtension)` | `CodeLanguage?` | Maps a language name, an alias or a file extension, which come from outside the program (a Markdown fence, a file name), to a `CodeLanguage`. |
+| `static Highlight(string code, CodeLanguage language, CodeHighlightOptions? options)` | `string` | Highlights a code as HTML-safe markup with custom size caps. |
+| `static Highlight(string code, CodeLanguageId language, CodeHighlightOptions? options = null)` | `string` | Highlights a code as HTML-safe markup for a built-in or custom registered `CodeLanguageId`. |
+| `static Name(CodeLanguage language)` | `string` | The canonical lowercase name of a built-in language (`csharp`, `typescript`, `rust`), as it is written in a `language-` class and a code block label. |
+| `static Register(CodeLanguageId language, ICodeLanguageScanner scanner, params ReadOnlySpan<string> aliases)` | `void` | Registers a custom `ICodeLanguageScanner` under `language` and optional `aliases`. Registering with an existing identifier replaces its scanner. Thread-safe and NativeAOT-compatible. |
+| `static ResolveFileName(string? fileNameOrUrl)` | `CodeLanguage?` | Maps a file name or URL to a built-in `CodeLanguage`, from its extension or well-known file name (such as `Dockerfile`). |
+| `static ResolveFileNameId(string? fileNameOrUrl)` | `CodeLanguageId?` | Maps a file name or URL to a `CodeLanguageId`, checking custom registrations first and built-in languages second. |
+| `static ResolveLanguage(string? languageOrExtension)` | `CodeLanguage?` | Maps a language name, an alias or a file extension, which come from outside the program (a Markdown fence, a file name), to a built-in `CodeLanguage`. |
+| `static ResolveLanguageId(string? languageOrExtension)` | `CodeLanguageId?` | Maps a language name, alias or file extension to a `CodeLanguageId`, checking custom registrations first and built-in languages second. |
 | `static Tokenize(string? code, CodeLanguage? language)` | `IReadOnlyList<CodeToken>` | Splits source code into tokens. |
+| `static Tokenize(string? code, CodeLanguage? language, CodeHighlightOptions? options)` | `IReadOnlyList<CodeToken>` | Splits source code into tokens with custom size caps. |
+| `static Tokenize(string? code, CodeLanguageId language, CodeHighlightOptions? options = null)` | `IReadOnlyList<CodeToken>` | Splits source code into tokens for a built-in or custom registered `CodeLanguageId`. |
+| `static TokenizeSpans(string? code, CodeLanguage? language, CodeHighlightOptions? options = null)` | `IReadOnlyList<CodeTokenSpan>` | Splits source code into `CodeTokenSpan` slices without allocating per-token substrings. |
+| `static TokenizeSpans(string? code, CodeLanguageId language, CodeHighlightOptions? options = null)` | `IReadOnlyList<CodeTokenSpan>` | Splits source code into `CodeTokenSpan` slices for a built-in or custom `CodeLanguageId` without allocating per-token substrings. |
+| `static TokenizeSpans(string? code, CodeLanguage? language, List<CodeTokenSpan> destination, CodeHighlightOptions? options = null)` | `void` | Allocation-free tokenization into a caller-owned `destination` buffer. Clears `destination` and appends `CodeTokenSpan` slices covering `code` without allocating substrings. |
+| `static TokenizeSpans(string? code, CodeLanguageId language, List<CodeTokenSpan> destination, CodeHighlightOptions? options = null)` | `void` | Allocation-free tokenization into a caller-owned `destination` buffer for a built-in or custom `CodeLanguageId`. |
 | `static TokenName(CodeTokenKind kind)` | `string` | The value of the `data-token` attribute of a token category (`keyword`, `string`...); `plain` for `CodeTokenKind.Plain`. |
+| `static Unregister(CodeLanguageId language)` | `bool` | Removes a previously registered custom scanner and any aliases pointing to it. |
 
 #### `MarkdownHtmlSanitizer`
 
@@ -131,6 +145,7 @@ Holds the state of the file preview (the open gallery, the current file, the opt
 
 | Method | Returns | Description |
 | :--- | :--- | :--- |
+| `AttachProvider()` | `IDisposable` | Attaches a file preview host (such as `KlyFilePreviewProvider` or a native .NET MAUI preview host) to this service, marking `FilePreviewService.IsMounted` as `true` until the returned registration is disposed. |
 | `Close()` | `void` | Closes the preview. Does nothing when it is already closed. |
 | `static DefaultContainerForKind(FilePreviewKind kind)` | `FilePreviewContainer` | Returns the container suited to a kind: a drawer for PDF, CSV, Markdown and text, a modal for the others. |
 | `static DetectKind(FilePreviewFile file)` | `FilePreviewKind` | Detects the kind of a file: its `FilePreviewFile.Kind` if set, else its MIME type, else the extension of its name or URL. |
@@ -151,6 +166,18 @@ Holds the state of the file preview (the open gallery, the current file, the opt
 | `static SafeUrl(string? url, bool allowDataMedia = true, bool allowDataSvgImage = false, bool allowMailto = false)` | `string?` | Validates a URL before rendering it into `href`, `src`, `poster` or an `iframe`. Allows relative URLs, `http:`, `https:`, `blob:`, optionally `mailto:` (for links), and safe non-HTML `data:` media URIs. Rejects control characters and executable schemes such as `javascript:`, `vbscript:`, and `data:text/html`. |
 
 ### Records
+
+#### `CodeHighlightOptions`
+
+`Klyroo.Display` · record
+
+Options controlling the size caps of `CodeHighlighter`.
+
+| Property | Type | Description |
+| :--- | :--- | :--- |
+| `static Default` | `CodeHighlightOptions` | The default options (`CodeHighlighter.MaxLength` characters and `CodeHighlighter.MaxLines` lines). |
+| `MaxLength` (init) | `int` | The longest source code, in characters, to highlight. Defaults to `CodeHighlighter.MaxLength` (100,000). A longer code is returned as one plain token. |
+| `MaxLines` (init) | `int` | The largest number of lines to highlight. Defaults to `CodeHighlighter.MaxLines` (5,000). A longer code is returned as one plain token. |
 
 #### `FilePreviewDetail`
 
@@ -221,6 +248,32 @@ A subtitle or caption track of a video, rendered as a `track` element.
 
 ### Structs
 
+#### `CodeLanguageId`
+
+`Klyroo.Display` · struct
+
+Identifies a built-in (`CodeLanguage`) or user-registered language by its canonical lowercase name (for example `"csharp"`, `"rust"` or a custom `"zig"`).
+
+| Constructor | Description |
+| :--- | :--- |
+| `CodeLanguageId(string value)` | Creates a language identifier normalized to trimmed lowercase. |
+
+| Property | Type | Description |
+| :--- | :--- | :--- |
+| `IsEmpty` | `bool` | `true` when no language is specified (`CodeLanguageId.Plain`). |
+| `static Plain` | `CodeLanguageId` | An empty language identifier representing plain text (no syntax highlighting). |
+| `Value` | `string` | The normalized lowercase language identifier, or an empty string for `CodeLanguageId.Plain`. |
+
+| Method | Returns | Description |
+| :--- | :--- | :--- |
+| `CompareTo(CodeLanguageId other)` | `int` | Compares the current instance with another object of the same type and returns an integer that indicates whether the current instance precedes, follows, or occurs in the same position in the sort order as the other object. |
+| `static From(CodeLanguage language)` | `CodeLanguageId` | Creates a `CodeLanguageId` from a built-in `CodeLanguage`. |
+| `TryAsBuiltIn(out CodeLanguage language)` | `bool` | Tries to map this identifier to a built-in `CodeLanguage`. |
+
+| Operator | Returns | Description |
+| :--- | :--- | :--- |
+| `explicit operator CodeLanguageId(CodeLanguage language)` | `CodeLanguageId` | Explicitly converts a built-in `CodeLanguage` to its canonical `CodeLanguageId`. |
+
 #### `CodeLineRange`
 
 `Klyroo.Display` · struct
@@ -261,6 +314,50 @@ A slice of source code and its category. The texts of the tokens of a code, in o
 | `Kind` (init) | `CodeTokenKind` | The category of the slice. |
 | `Text` (init) | `string` | The slice. It is never empty. |
 
+#### `CodeTokenSpan`
+
+`Klyroo.Display` · struct
+
+A zero-allocation slice descriptor of source code and its `CodeTokenKind`. The spans returned by `CodeHighlighter.TokenizeSpans` cover the input contiguously in order without allocating per-token substrings.
+
+| Constructor | Description |
+| :--- | :--- |
+| `CodeTokenSpan(CodeTokenKind Kind, int Start, int Length)` | A zero-allocation slice descriptor of source code and its `CodeTokenKind`. The spans returned by `CodeHighlighter.TokenizeSpans` cover the input contiguously in order without allocating per-token substrings. |
+
+| Property | Type | Description |
+| :--- | :--- | :--- |
+| `End` | `int` | The exclusive end offset (`Start + Length`). |
+| `Kind` (init) | `CodeTokenKind` | The category of the slice. |
+| `Length` (init) | `int` | The number of characters in the slice. Always positive. |
+| `Start` (init) | `int` | The zero-based character offset in the source code. |
+
+| Method | Returns | Description |
+| :--- | :--- | :--- |
+| `Slice(ReadOnlySpan<char> source)` | `ReadOnlySpan<char>` | Returns the character span covered by this token within `source`. |
+| `Slice(string source)` | `string` | Materializes the substring covered by this token from `source`. |
+
+### Interfaces
+
+#### `ICodeLanguageScanner`
+
+`Klyroo.Display` · interface
+
+A custom syntax scanner that can be registered with `CodeHighlighter.Register`.
+
+| Method | Returns | Description |
+| :--- | :--- | :--- |
+| `Scan(ReadOnlySpan<char> source, ICodeTokenSink sink)` | `void` | Scans `source` and emits token ranges to `sink`. Unemitted gaps are automatically filled as `CodeTokenKind.Plain`. |
+
+#### `ICodeTokenSink`
+
+`Klyroo.Display` · interface
+
+Receives token ranges produced by an `ICodeLanguageScanner`.
+
+| Method | Returns | Description |
+| :--- | :--- | :--- |
+| `Emit(CodeTokenKind kind, int start, int end)` | `void` | Emits a token covering the half-open character range `[start, end)` of the source text. |
+
 ### Enums
 
 #### `CodeLanguage`
@@ -272,15 +369,30 @@ A language `CodeHighlighter` can highlight. A code in no language (`null` where 
 | Value | Description |
 | :--- | :--- |
 | `Bash` | Bash and other POSIX shells (`sh`, `zsh`, `shell`). |
+| `C` | C (`c`, `h`). |
+| `Cpp` | C++ (`cpp`, `cxx`, `cc`, `hpp`, `hxx`, `c++`). |
 | `CSharp` | C# (`cs`, `csx`). |
 | `Css` | CSS. |
+| `Diff` | Unified and git diffs (`diff`, `patch`). |
+| `Dockerfile` | Dockerfiles and Containerfiles (`dockerfile`, `docker`, `containerfile`). |
+| `Go` | Go (`go`, `golang`). |
+| `GraphQL` | GraphQL schemas and queries (`graphql`, `gql`). |
 | `Html` | HTML and Razor (`htm`, `razor`, `cshtml`, `svg`): `script` and `style` contents are highlighted as JavaScript and CSS. |
+| `Http` | HTTP messages and `.http` REST Client files (`http`, `rest`). |
+| `Ini` | INI, properties and dotenv files (`ini`, `cfg`, `conf`, `properties`, `env`, `editorconfig`). |
+| `Java` | Java (`java`). |
 | `JavaScript` | JavaScript (`js`, `jsx`, `mjs`, `cjs`). |
 | `Json` | JSON, with comments (`jsonc`). |
+| `Kotlin` | Kotlin (`kt`, `kts`). |
 | `Less` | Less. |
+| `Markdown` | Markdown (`md`, `mdx`). |
+| `PowerShell` | PowerShell (`ps1`, `psm1`, `psd1`, `pwsh`). |
 | `Python` | Python (`py`). |
+| `Rust` | Rust (`rs`). |
 | `Scss` | SCSS. |
 | `Sql` | SQL. |
+| `Swift` | Swift (`swift`). |
+| `Toml` | TOML (`toml`). |
 | `TypeScript` | TypeScript (`ts`, `tsx`, `mts`, `cts`). |
 | `Xml` | XML and its dialects (`xaml`, `csproj`, `props`, `xsd`). |
 | `Yaml` | YAML (`yml`). |
