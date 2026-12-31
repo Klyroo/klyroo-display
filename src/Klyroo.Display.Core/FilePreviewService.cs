@@ -113,6 +113,7 @@ public sealed partial class FilePreviewService
     internal Action? Opened { get; set; }
 
     private bool _served;
+    private int _mountedCount;
 
     // Open, and no provider has ever been mounted in this scope.
     internal bool IsUnseen => IsOpen && !_served && Changed is null;
@@ -120,17 +121,37 @@ public sealed partial class FilePreviewService
     // Raised when a provider mounts or leaves: a file list rendered before the provider of the layout has to turn its links into preview buttons.
     internal event Action? MountedChanged;
 
-    internal void AttachProvider()
+    /// <summary>
+    /// Attaches a file preview host (such as <c>KlyFilePreviewProvider</c> or a native .NET MAUI preview host) to this service,
+    /// marking <see cref="IsMounted"/> as <see langword="true"/> until the returned registration is disposed.
+    /// </summary>
+    /// <returns>An idempotent <see cref="IDisposable"/> handle that detaches this provider when disposed.</returns>
+    public IDisposable AttachProvider()
     {
         _served = true;
+        _mountedCount++;
+        var wasMounted = IsMounted;
         IsMounted = true;
-        MountedChanged?.Invoke();
+        if (!wasMounted) MountedChanged?.Invoke();
+        return new ProviderRegistration(this);
     }
 
     internal void DetachProvider()
     {
-        IsMounted = false;
-        MountedChanged?.Invoke();
+        if (_mountedCount > 0) _mountedCount--;
+        var nowMounted = _mountedCount > 0;
+        if (IsMounted != nowMounted)
+        {
+            IsMounted = nowMounted;
+            MountedChanged?.Invoke();
+        }
+    }
+
+    private sealed class ProviderRegistration(FilePreviewService service) : IDisposable
+    {
+        private FilePreviewService? _service = service;
+
+        public void Dispose() => Interlocked.Exchange(ref _service, null)?.DetachProvider();
     }
 
     /// <summary>Opens a single file in the preview.</summary>

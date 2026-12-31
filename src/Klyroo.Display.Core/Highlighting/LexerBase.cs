@@ -1,45 +1,64 @@
 namespace Klyroo.Display;
 
 /// <summary>Collects the tokens of a scan: plain and punctuation runs are merged, and the gaps are filled so the tokens always cover the input.</summary>
-internal sealed class TokenWriter(string source)
+internal sealed class TokenWriter : ICodeTokenSink
 {
-    private readonly List<(CodeTokenKind Kind, int Start, int End)> _tokens = [];
+    private readonly int _sourceLength;
+    private readonly List<CodeTokenSpan> _tokens;
     private int _position;
+
+    public TokenWriter(string source, List<CodeTokenSpan>? destination = null)
+        : this(source.Length, destination)
+    {
+    }
+
+    public TokenWriter(int sourceLength, List<CodeTokenSpan>? destination = null)
+    {
+        _sourceLength = sourceLength;
+        _tokens = destination ?? [];
+    }
 
     public int Position => _position;
 
     public void Emit(CodeTokenKind kind, int start, int end)
     {
-        if (end > source.Length) end = source.Length;
+        if (end > _sourceLength) end = _sourceLength;
         if (start < _position) start = _position;
         if (start > _position) Add(CodeTokenKind.Plain, _position, start);
         if (end > start) Add(kind, start, end);
     }
 
-    public List<CodeToken> Finish()
+    public List<CodeTokenSpan> FinishSpans()
     {
-        if (_position < source.Length) Add(CodeTokenKind.Plain, _position, source.Length);
-        var result = new List<CodeToken>(_tokens.Count);
-        foreach (var (kind, start, end) in _tokens)
+        if (_position < _sourceLength) Add(CodeTokenKind.Plain, _position, _sourceLength);
+        return _tokens;
+    }
+
+    public List<CodeToken> Finish(string source)
+    {
+        var spans = FinishSpans();
+        var result = new List<CodeToken>(spans.Count);
+        foreach (var span in spans)
         {
-            result.Add(new CodeToken(kind, source.Substring(start, end - start)));
+            result.Add(new CodeToken(span.Kind, source.Substring(span.Start, span.Length)));
         }
         return result;
     }
 
     private void Add(CodeTokenKind kind, int start, int end)
     {
+        var length = end - start;
         if (_tokens.Count > 0 && kind is CodeTokenKind.Plain or CodeTokenKind.Punctuation)
         {
             var last = _tokens[^1];
             if (last.Kind == kind && last.End == start)
             {
-                _tokens[^1] = (kind, last.Start, end);
+                _tokens[^1] = new CodeTokenSpan(kind, last.Start, last.Length + length);
                 _position = end;
                 return;
             }
         }
-        _tokens.Add((kind, start, end));
+        _tokens.Add(new CodeTokenSpan(kind, start, length));
         _position = end;
     }
 }
