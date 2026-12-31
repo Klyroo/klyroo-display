@@ -5,6 +5,7 @@ Task-oriented recipes. Each one is complete and compiled against the current cod
 - [Highlight a code sample](#highlight-a-code-sample)
 - [Number the lines and emphasize some of them](#number-the-lines-and-emphasize-some-of-them)
 - [Highlight code outside Blazor](#highlight-code-outside-blazor)
+- [Add a language to the highlighter](#add-a-language-to-the-highlighter)
 - [Mask a secret and let the user reveal it](#mask-a-secret-and-let-the-user-reveal-it)
 - [Open files from an attachment list](#open-files-from-an-attachment-list)
 - [Reveal a long file list a few files at a time](#reveal-a-long-file-list-a-few-files-at-a-time)
@@ -69,6 +70,46 @@ var html = CodeHighlighter.Highlight("SELECT 1 -- one", CodeLanguage.Sql);
 `Highlight` returns markup that is safe to place inside an element: every character of the code is escaped, so a `<script>` in the code stays text. Text with a category is wrapped in `<span data-token="keyword">` (`keyword`, `string`, `number`, `comment`, `type`, `function`, `property`, `tag` or `punctuation`), and the rest is bare. The spans carry no style, so you color them with your own CSS on `[data-token]`.
 
 For your own rendering, `CodeHighlighter.Tokenize(code, language)` returns `CodeToken` values with a `CodeTokenKind` and a `Text`. The texts concatenate to exactly the code. Both methods live in `Klyroo.Display.Core`, they never throw, and they work in a NativeAOT app.
+
+To color code without a string per token, `TokenizeSpans` gives `CodeTokenSpan` values, a kind with a start and a length in the code. Pass your own `List<CodeTokenSpan>` to reuse it between calls. A code of more than 100,000 characters or 5,000 lines stays plain: raise the limits of one call with `new CodeHighlightOptions { MaxLength = 500_000, MaxLines = 20_000 }`.
+
+## Add a language to the highlighter
+
+Goal: color a language that is not built in.
+
+Write an `ICodeLanguageScanner`. It reads the code and emits the ranges that have a category to the `ICodeTokenSink`; what you do not emit is plain text:
+
+```csharp
+using Klyroo.Display;
+
+public sealed class RobotsScanner : ICodeLanguageScanner
+{
+    public void Scan(ReadOnlySpan<char> source, ICodeTokenSink sink)
+    {
+        var start = 0;
+        while (start < source.Length)
+        {
+            var length = source[start..].IndexOf('\n');
+            var end = length < 0 ? source.Length : start + length;
+            var line = source[start..end];
+            if (line.StartsWith("#")) sink.Emit(CodeTokenKind.Comment, start, end);
+            else if (line.IndexOf(':') is > 0 and var colon) sink.Emit(CodeTokenKind.Property, start, start + colon);
+            start = end + 1;
+        }
+    }
+}
+```
+
+Register it once at startup, with the names and extensions it answers to:
+
+```csharp
+var robots = new CodeLanguageId("robots");
+CodeHighlighter.Register(robots, new RobotsScanner(), "robots.txt");
+
+var html = CodeHighlighter.Highlight("# all\nDisallow: /admin", robots);
+```
+
+A `CodeLanguageId` names a language of yours or a built-in one (`CodeLanguageId.From(CodeLanguage.Sql)`). `CodeHighlighter.ResolveLanguageId("robots")` finds it from the name on a Markdown fence.
 
 ## Mask a secret and let the user reveal it
 
