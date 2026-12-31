@@ -605,7 +605,7 @@ public sealed class CodeHighlighterTests
     [InlineData("/a/b/app.min.js?v=1", "javascript")]
     [InlineData("https://x.test/styles.css#top", "css")]
     [InlineData("deploy.yml", "yaml")]
-    [InlineData("Dockerfile", null)]
+    [InlineData("Dockerfile", "dockerfile")]
     [InlineData("notes.txt", null)]
     [InlineData(null, null)]
     public void File_names_resolve_from_their_extension(string? name, string? expected)
@@ -620,7 +620,6 @@ public sealed class CodeHighlighterTests
         {
             Assert.Equal(language, CodeHighlighter.ResolveLanguage(CodeHighlighter.Name(language)));
         }
-        Assert.Equal(13, CodeHighlighter.Languages.Count);
         Assert.Equal(Enum.GetValues<CodeLanguage>().Order(), CodeHighlighter.Languages.Order());
         Assert.Equal(CodeHighlighter.Languages.Select(CodeHighlighter.Name).Order(StringComparer.Ordinal), CodeHighlighter.Languages.Select(CodeHighlighter.Name));
     }

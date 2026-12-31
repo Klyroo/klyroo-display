@@ -63,14 +63,14 @@ internal static class DisplayCodeLines
     /// <summary>The color of a category of token, or <see langword="null"/> for plain text, which keeps the text color of the block. The same tokens as the web theme.</summary>
     public static KlyThemeColor? ColorOf(CodeTokenKind kind) => kind switch
     {
-        CodeTokenKind.Keyword => KlyTheme.Resolve(KlyColor.Primary).Text,
-        CodeTokenKind.String => KlyTheme.Resolve(KlyColor.Success).Text,
-        CodeTokenKind.Number => KlyTheme.Resolve(KlyColor.Warning).Text,
-        CodeTokenKind.Comment => KlyTheme.TextMuted,
-        CodeTokenKind.Type => KlyTheme.Resolve(KlyColor.Secondary).Text,
-        CodeTokenKind.Function => KlyTheme.Resolve(KlyColor.Info).Text,
-        CodeTokenKind.Property => KlyTheme.Resolve(KlyColor.Info).Text,
-        CodeTokenKind.Tag => KlyTheme.Resolve(KlyColor.Error).Text,
+        CodeTokenKind.Keyword => KlyMauiTheme.Resolve(KlyColor.Primary).Text,
+        CodeTokenKind.String => KlyMauiTheme.Resolve(KlyColor.Success).Text,
+        CodeTokenKind.Number => KlyMauiTheme.Resolve(KlyColor.Warning).Text,
+        CodeTokenKind.Comment => KlyMauiTheme.TextMuted,
+        CodeTokenKind.Type => KlyMauiTheme.Resolve(KlyColor.Secondary).Text,
+        CodeTokenKind.Function => KlyMauiTheme.Resolve(KlyColor.Info).Text,
+        CodeTokenKind.Property => KlyMauiTheme.Resolve(KlyColor.Info).Text,
+        CodeTokenKind.Tag => KlyMauiTheme.Resolve(KlyColor.Error).Text,
         CodeTokenKind.Punctuation => DisplayUi.TextToned,
         _ => null,
     };

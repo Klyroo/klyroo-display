@@ -81,7 +81,7 @@ public class FileTests
         var row = Assert.Single(list.Rows);
         var icon = Assert.Single(TestSupport.All<KlyIcon>(row));
         Assert.Equal("folder", icon.Name);
-        Assert.Equal(KlyTheme.Resolve(KlyColor.Success).Text, icon.IconColor);
+        Assert.Equal(KlyMauiTheme.Resolve(KlyColor.Success).Text, icon.IconColor);
         Assert.DoesNotContain("PDF", RowTexts(row));
     }
 

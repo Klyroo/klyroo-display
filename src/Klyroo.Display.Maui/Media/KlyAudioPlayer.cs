@@ -16,8 +16,8 @@ public class KlyAudioPlayer : KlyMediaPlayerBase
     /// <summary>Creates an audio player: set <see cref="KlyMediaPlayerBase.Src"/> and, to play inside the app, <see cref="KlyMediaPlayerBase.Playback"/>.</summary>
     public KlyAudioPlayer()
     {
-        this.SetThemeColor(BackgroundColorProperty, KlyTheme.BackgroundElevated);
-        this.SetStroke(KlyTheme.Border);
+        this.SetThemeColor(BackgroundColorProperty, KlyMauiTheme.BackgroundElevated);
+        this.SetStroke(KlyMauiTheme.Border);
         StrokeThickness = 1;
         this.SetRadius(999);
         _bar = new MediaControlBar(this, video: false, () => false, () => { }, () => false);

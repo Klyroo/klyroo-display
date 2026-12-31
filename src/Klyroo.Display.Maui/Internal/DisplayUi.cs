@@ -3,17 +3,17 @@ namespace Klyroo.Display.Maui;
 /// <summary>Small building blocks shared by the controls of this library.</summary>
 internal static class DisplayUi
 {
-    /// <summary>The text color of punctuation in code: the <c>text-toned</c> token of Klyroo.UI, which <see cref="KlyTheme"/> does not expose.</summary>
+    /// <summary>The text color of punctuation in code: the <c>text-toned</c> token of Klyroo.UI, which <see cref="KlyMauiTheme"/> does not expose.</summary>
     public static KlyThemeColor TextToned { get; } = KlyThemeColor.FromHex("#374151", "#cbd5e1");
 
     /// <summary>The fill of the primary color.</summary>
-    public static KlyThemeColor PrimaryFill => KlyTheme.Resolve(KlyColor.Primary).Fill;
+    public static KlyThemeColor PrimaryFill => KlyMauiTheme.Resolve(KlyColor.Primary).Fill;
 
     /// <summary>The text color of the primary color (<c>--klyroo-primary-text</c> on the web).</summary>
-    public static KlyThemeColor PrimaryText => KlyTheme.Resolve(KlyColor.Primary).Text;
+    public static KlyThemeColor PrimaryText => KlyMauiTheme.Resolve(KlyColor.Primary).Text;
 
     /// <summary>The text color on the primary fill (<c>--klyroo-primary-contrast</c> on the web).</summary>
-    public static KlyThemeColor PrimaryContrast => KlyTheme.Resolve(KlyColor.Primary).Contrast;
+    public static KlyThemeColor PrimaryContrast => KlyMauiTheme.Resolve(KlyColor.Primary).Contrast;
 
     /// <summary>A monospace font family of the platform. The generic family name when the platform cannot be told.</summary>
     public static string MonoFont()

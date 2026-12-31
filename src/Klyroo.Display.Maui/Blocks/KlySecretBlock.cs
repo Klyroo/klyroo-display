@@ -25,14 +25,14 @@ public class KlySecretBlock : Border
     /// <summary>Creates an empty secret block: set <see cref="Value"/>.</summary>
     public KlySecretBlock()
     {
-        this.SetThemeColor(BackgroundColorProperty, KlyTheme.Background);
-        this.SetStroke(KlyTheme.Border);
+        this.SetThemeColor(BackgroundColorProperty, KlyMauiTheme.Background);
+        this.SetStroke(KlyMauiTheme.Border);
         StrokeThickness = 1;
-        this.SetRadius(KlyTheme.RadiusOf(1));
+        this.SetRadius(KlyMauiTheme.RadiusOf(1));
         Padding = new Thickness(16);
         HorizontalOptions = LayoutOptions.Fill;
 
-        _title = DisplayUi.NewLabel(12, KlyTheme.TextMuted, FontAttributes.Bold, LineBreakMode.TailTruncation);
+        _title = DisplayUi.NewLabel(12, KlyMauiTheme.TextMuted, FontAttributes.Bold, LineBreakMode.TailTruncation);
         _title.TextTransform = TextTransform.Uppercase;
         _title.VerticalOptions = LayoutOptions.Center;
 
@@ -47,11 +47,11 @@ public class KlySecretBlock : Border
         header.Add(_title, 0);
         header.Add(actions, 1);
 
-        _text = DisplayUi.NewLabel(12, KlyTheme.TextHighlighted, FontAttributes.None, LineBreakMode.CharacterWrap);
+        _text = DisplayUi.NewLabel(12, KlyMauiTheme.TextHighlighted, FontAttributes.None, LineBreakMode.CharacterWrap);
         _text.FontFamily = DisplayUi.MonoFont();
         var pre = new Border { StrokeThickness = 0, Padding = new Thickness(12), HorizontalOptions = LayoutOptions.Fill, Content = _text };
-        pre.SetThemeColor(BackgroundColorProperty, KlyTheme.BackgroundMuted);
-        pre.SetRadius(KlyTheme.RadiusOf(1));
+        pre.SetThemeColor(BackgroundColorProperty, KlyMauiTheme.BackgroundMuted);
+        pre.SetRadius(KlyMauiTheme.RadiusOf(1));
 
         Content = new VerticalStackLayout { Spacing = 8, Children = { header, pre } };
         Update();

@@ -36,14 +36,14 @@ public class KlyCodeBlock : Border
     /// <summary>Creates an empty code block: set <see cref="Code"/>.</summary>
     public KlyCodeBlock()
     {
-        this.SetThemeColor(BackgroundColorProperty, KlyTheme.Background);
-        this.SetStroke(KlyTheme.Border);
+        this.SetThemeColor(BackgroundColorProperty, KlyMauiTheme.Background);
+        this.SetStroke(KlyMauiTheme.Border);
         StrokeThickness = 1;
-        this.SetRadius(KlyTheme.RadiusOf(1));
+        this.SetRadius(KlyMauiTheme.RadiusOf(1));
         Padding = new Thickness(16);
         HorizontalOptions = LayoutOptions.Fill;
 
-        _title = DisplayUi.NewLabel(12, KlyTheme.TextMuted, FontAttributes.Bold, LineBreakMode.TailTruncation);
+        _title = DisplayUi.NewLabel(12, KlyMauiTheme.TextMuted, FontAttributes.Bold, LineBreakMode.TailTruncation);
         _title.TextTransform = TextTransform.Uppercase;
         _title.VerticalOptions = LayoutOptions.Center;
         SemanticProperties.SetHeadingLevel(_title, SemanticHeadingLevel.None);
@@ -56,8 +56,8 @@ public class KlyCodeBlock : Border
         header.Add(_copy, 1);
 
         var pre = new Border { StrokeThickness = 0, Padding = new Thickness(12), HorizontalOptions = LayoutOptions.Fill };
-        pre.SetThemeColor(BackgroundColorProperty, KlyTheme.BackgroundMuted);
-        pre.SetRadius(KlyTheme.RadiusOf(1));
+        pre.SetThemeColor(BackgroundColorProperty, KlyMauiTheme.BackgroundMuted);
+        pre.SetRadius(KlyMauiTheme.RadiusOf(1));
         pre.Content = _view;
 
         Content = new VerticalStackLayout { Spacing = 8, Children = { header, pre } };

@@ -48,10 +48,10 @@ public class KlyFilePreviewProvider : ContentView
     /// <summary>Creates a provider with its own <see cref="FilePreviewService"/>.</summary>
     public KlyFilePreviewProvider()
     {
-        _banner.SetThemeColor(BackgroundColorProperty, KlyTheme.BackgroundMuted);
-        _banner.SetRadius(KlyTheme.RadiusOf(1));
-        _details.SetThemeColor(BackgroundColorProperty, KlyTheme.BackgroundElevated);
-        _details.SetRadius(KlyTheme.RadiusOf(1));
+        _banner.SetThemeColor(BackgroundColorProperty, KlyMauiTheme.BackgroundMuted);
+        _banner.SetRadius(KlyMauiTheme.RadiusOf(1));
+        _details.SetThemeColor(BackgroundColorProperty, KlyMauiTheme.BackgroundElevated);
+        _details.SetRadius(KlyMauiTheme.RadiusOf(1));
         _body.Children.Add(_toolbar);
         _body.Children.Add(_banner);
         _body.Children.Add(_stage);
@@ -240,7 +240,7 @@ public class KlyFilePreviewProvider : ContentView
         _banner.IsVisible = file.Rendition is not null;
         if (file.Rendition is not null)
         {
-            var original = DisplayUi.NewLabel(12, KlyTheme.TextMuted);
+            var original = DisplayUi.NewLabel(12, KlyMauiTheme.TextMuted);
             original.Text = texts.ConvertedPreview(FilePreviewService.DetectKind(file).ToString());
             var download = new DisplayTextAction(null, texts.DownloadOriginal, DisplayUi.PrimaryText);
             download.Clicked += (_, _) => _ = DisplayLauncher.OpenAsync(file.DownloadUrl ?? file.Src, Opener);
@@ -274,15 +274,15 @@ public class KlyFilePreviewProvider : ContentView
 
         if (service.Files.Count > 1)
         {
-            var previous = new DisplayIconButton(KlyIconNames.ChevronLeft, texts.PreviousFile, KlyTheme.Text);
+            var previous = new DisplayIconButton(KlyIconNames.ChevronLeft, texts.PreviousFile, KlyMauiTheme.Text);
             previous.IsEnabled = service.Options.Loop || service.CurrentIndex > 0;
             previous.Opacity = previous.IsEnabled ? 1 : 0.4;
             previous.Clicked += (_, _) => service.Previous();
-            var counter = DisplayUi.NewLabel(12, KlyTheme.TextMuted, FontAttributes.Bold, LineBreakMode.NoWrap);
+            var counter = DisplayUi.NewLabel(12, KlyMauiTheme.TextMuted, FontAttributes.Bold, LineBreakMode.NoWrap);
             counter.Text = $"{service.CurrentIndex + 1} / {service.Files.Count}";
             counter.VerticalOptions = LayoutOptions.Center;
             counter.Margin = new Thickness(4, 0);
-            var next = new DisplayIconButton(KlyIconNames.ChevronRight, texts.NextFile, KlyTheme.Text);
+            var next = new DisplayIconButton(KlyIconNames.ChevronRight, texts.NextFile, KlyMauiTheme.Text);
             next.IsEnabled = service.Options.Loop || service.CurrentIndex < service.Files.Count - 1;
             next.Opacity = next.IsEnabled ? 1 : 0.4;
             next.Clicked += (_, _) => service.Next();
@@ -293,16 +293,16 @@ public class KlyFilePreviewProvider : ContentView
 
         if (kind == FilePreviewKind.Image)
         {
-            var zoomOut = new DisplayTextAction(null, "−", KlyTheme.Text);
+            var zoomOut = new DisplayTextAction(null, "−", KlyMauiTheme.Text);
             zoomOut.SetDescription(texts.ZoomOut);
             zoomOut.Clicked += (_, _) => ZoomOut();
-            _zoomReset = new DisplayTextAction(null, $"{Math.Round(_zoom * 100)}%", KlyTheme.Text);
+            _zoomReset = new DisplayTextAction(null, $"{Math.Round(_zoom * 100)}%", KlyMauiTheme.Text);
             _zoomReset.SetDescription(texts.ResetZoom);
             _zoomReset.Clicked += (_, _) => ResetImageTransform();
-            var zoomIn = new DisplayTextAction(null, "+", KlyTheme.Text);
+            var zoomIn = new DisplayTextAction(null, "+", KlyMauiTheme.Text);
             zoomIn.SetDescription(texts.ZoomIn);
             zoomIn.Clicked += (_, _) => ZoomIn();
-            var rotate = new DisplayTextAction(null, "↻", KlyTheme.Text);
+            var rotate = new DisplayTextAction(null, "↻", KlyMauiTheme.Text);
             rotate.SetDescription(texts.Rotate);
             rotate.Clicked += (_, _) => RotateImage();
             _toolbar.Add(zoomOut);
@@ -315,13 +315,13 @@ public class KlyFilePreviewProvider : ContentView
         {
             foreach (var action in actions)
             {
-                var button = new DisplayTextAction(action.Icon, action.Label, KlyTheme.Text);
+                var button = new DisplayTextAction(action.Icon, action.Label, KlyMauiTheme.Text);
                 button.Clicked += (_, _) => _ = RunActionAsync(action, file);
                 _toolbar.Add(button);
             }
         }
 
-        var details = new DisplayTextAction(null, texts.Details, _showDetails ? KlyTheme.TextHighlighted : KlyTheme.TextMuted);
+        var details = new DisplayTextAction(null, texts.Details, _showDetails ? KlyMauiTheme.TextHighlighted : KlyMauiTheme.TextMuted);
         details.Label.FontAttributes = _showDetails ? FontAttributes.Bold : FontAttributes.None;
         details.Clicked += (_, _) =>
         {
@@ -347,7 +347,7 @@ public class KlyFilePreviewProvider : ContentView
         var texts = DisplayTexts.Current;
         _details.IsVisible = _showDetails;
         var stack = new VerticalStackLayout { Spacing = 8 };
-        var heading = DisplayUi.NewLabel(12, KlyTheme.TextMuted, FontAttributes.Bold, LineBreakMode.TailTruncation);
+        var heading = DisplayUi.NewLabel(12, KlyMauiTheme.TextMuted, FontAttributes.Bold, LineBreakMode.TailTruncation);
         heading.Text = texts.Details;
         heading.TextTransform = TextTransform.Uppercase;
         SemanticProperties.SetHeadingLevel(heading, SemanticHeadingLevel.Level2);
@@ -365,9 +365,9 @@ public class KlyFilePreviewProvider : ContentView
     private static Grid DetailRow(string label, string value)
     {
         var row = new Grid { ColumnSpacing = 12, ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star) } };
-        var key = DisplayUi.NewLabel(12, KlyTheme.TextMuted);
+        var key = DisplayUi.NewLabel(12, KlyMauiTheme.TextMuted);
         key.Text = label;
-        var val = DisplayUi.NewLabel(12, KlyTheme.TextHighlighted, FontAttributes.Bold, LineBreakMode.TailTruncation);
+        var val = DisplayUi.NewLabel(12, KlyMauiTheme.TextHighlighted, FontAttributes.Bold, LineBreakMode.TailTruncation);
         val.Text = value;
         val.HorizontalTextAlignment = TextAlignment.End;
         row.Add(key, 0);
@@ -391,16 +391,16 @@ public class KlyFilePreviewProvider : ContentView
             var fileName = FileName(file);
             var current = index == service.CurrentIndex;
 
-            var ext = DisplayUi.NewLabel(12, current ? KlyTheme.TextHighlighted : KlyTheme.TextMuted, FontAttributes.Bold, LineBreakMode.NoWrap);
+            var ext = DisplayUi.NewLabel(12, current ? KlyMauiTheme.TextHighlighted : KlyMauiTheme.TextMuted, FontAttributes.Bold, LineBreakMode.NoWrap);
             ext.Text = FilePreviewService.ExtensionLabel(fileName, file.Mime);
-            var title = DisplayUi.NewLabel(12, current ? KlyTheme.TextHighlighted : KlyTheme.TextMuted, FontAttributes.None, LineBreakMode.TailTruncation);
+            var title = DisplayUi.NewLabel(12, current ? KlyMauiTheme.TextHighlighted : KlyMauiTheme.TextMuted, FontAttributes.None, LineBreakMode.TailTruncation);
             title.Text = fileName;
             title.MaximumWidthRequest = 112;
 
             var chip = new Border { StrokeThickness = 1, Padding = new Thickness(10, 0), MinimumHeightRequest = 40, Content = new HorizontalStackLayout { Spacing = 6, VerticalOptions = LayoutOptions.Center, Children = { ext, title } } };
-            chip.SetRadius(KlyTheme.RadiusOf(1));
-            chip.SetStroke(current ? DisplayUi.PrimaryText : KlyTheme.Border);
-            if (current) chip.SetThemeColor(BackgroundColorProperty, KlyTheme.BackgroundMuted);
+            chip.SetRadius(KlyMauiTheme.RadiusOf(1));
+            chip.SetStroke(current ? DisplayUi.PrimaryText : KlyMauiTheme.Border);
+            if (current) chip.SetThemeColor(BackgroundColorProperty, KlyMauiTheme.BackgroundMuted);
             SemanticProperties.SetDescription(chip, fileName);
             SemanticProperties.SetHint(chip, current ? DisplayTexts.Current.PreviewPosition(index + 1, service.Files.Count, fileName) : null);
             DisplayUi.Tap(chip, () => service.GoTo(index));
@@ -450,7 +450,7 @@ public class KlyFilePreviewProvider : ContentView
             SemanticProperties.SetDescription(cover, name);
             card.Add(cover);
         }
-        var title = DisplayUi.NewLabel(14, KlyTheme.TextHighlighted, FontAttributes.Bold);
+        var title = DisplayUi.NewLabel(14, KlyMauiTheme.TextHighlighted, FontAttributes.Bold);
         title.Text = name;
         title.HorizontalTextAlignment = TextAlignment.Center;
         card.Add(title);
@@ -497,7 +497,7 @@ public class KlyFilePreviewProvider : ContentView
 
         Label Cell(string text, bool header, bool end, bool muted)
         {
-            var label = DisplayUi.NewLabel(12, header || muted ? KlyTheme.TextMuted : KlyTheme.Text, header ? FontAttributes.Bold : FontAttributes.None, LineBreakMode.NoWrap);
+            var label = DisplayUi.NewLabel(12, header || muted ? KlyMauiTheme.TextMuted : KlyMauiTheme.Text, header ? FontAttributes.Bold : FontAttributes.None, LineBreakMode.NoWrap);
             label.Text = text;
             label.Padding = new Thickness(header ? 12 : 12, 6);
             label.HorizontalTextAlignment = end ? TextAlignment.End : TextAlignment.Start;
@@ -523,21 +523,21 @@ public class KlyFilePreviewProvider : ContentView
         }
 
         var table = new Border { StrokeThickness = 1, Padding = 0, Content = new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = grid } };
-        table.SetRadius(KlyTheme.RadiusOf(1));
-        table.SetStroke(KlyTheme.Border);
+        table.SetRadius(KlyMauiTheme.RadiusOf(1));
+        table.SetStroke(KlyMauiTheme.Border);
 
-        var summary = DisplayUi.NewLabel(12, KlyTheme.TextMuted);
+        var summary = DisplayUi.NewLabel(12, KlyMauiTheme.TextMuted);
         summary.Text = texts.CsvSummary(parsed.Rows.Count, parsed.Headers.Count, parsed.Delimiter == '\t' ? "tab" : parsed.Delimiter.ToString());
         var stack = new VerticalStackLayout { Spacing = 8, Children = { table, summary } };
         if (columns < parsed.Headers.Count)
         {
-            var cut = DisplayUi.NewLabel(12, KlyTheme.TextMuted);
+            var cut = DisplayUi.NewLabel(12, KlyMauiTheme.TextMuted);
             cut.Text = texts.CsvColumnsTruncated(columns, parsed.Headers.Count);
             stack.Add(cut);
         }
         if (parsed.Truncated)
         {
-            var truncated = DisplayUi.NewLabel(12, KlyTheme.TextMuted);
+            var truncated = DisplayUi.NewLabel(12, KlyMauiTheme.TextMuted);
             truncated.Text = texts.CsvTruncated(parsed.Rows.Count);
             stack.Add(truncated);
         }
@@ -556,8 +556,8 @@ public class KlyFilePreviewProvider : ContentView
             return stack;
         }
 
-        var preview = new DisplayTextAction(null, texts.MarkdownPreview, !_markdownSource ? KlyTheme.TextHighlighted : KlyTheme.TextMuted);
-        var source = new DisplayTextAction(null, texts.MarkdownSource, _markdownSource ? KlyTheme.TextHighlighted : KlyTheme.TextMuted);
+        var preview = new DisplayTextAction(null, texts.MarkdownPreview, !_markdownSource ? KlyMauiTheme.TextHighlighted : KlyMauiTheme.TextMuted);
+        var source = new DisplayTextAction(null, texts.MarkdownSource, _markdownSource ? KlyMauiTheme.TextHighlighted : KlyMauiTheme.TextMuted);
         preview.Clicked += (_, _) =>
         {
             _markdownSource = false;
@@ -575,12 +575,12 @@ public class KlyFilePreviewProvider : ContentView
 
     private static View SourceBlock(string raw)
     {
-        var label = DisplayUi.NewLabel(12, KlyTheme.TextHighlighted, FontAttributes.None, LineBreakMode.WordWrap);
+        var label = DisplayUi.NewLabel(12, KlyMauiTheme.TextHighlighted, FontAttributes.None, LineBreakMode.WordWrap);
         label.FontFamily = DisplayUi.MonoFont();
         label.Text = raw;
         var block = new Border { StrokeThickness = 0, Padding = new Thickness(16), Content = label };
-        block.SetRadius(KlyTheme.RadiusOf(1));
-        block.SetThemeColor(BackgroundColorProperty, KlyTheme.BackgroundMuted);
+        block.SetRadius(KlyMauiTheme.RadiusOf(1));
+        block.SetThemeColor(BackgroundColorProperty, KlyMauiTheme.BackgroundMuted);
         return block;
     }
 
@@ -592,10 +592,10 @@ public class KlyFilePreviewProvider : ContentView
         var highlight = language is not null && CodeHighlighter.CanHighlight(raw, language);
         var tokens = CodeHighlighter.Tokenize(raw, highlight ? language : null);
 
-        var count = DisplayUi.NewLabel(12, KlyTheme.TextMuted);
+        var count = DisplayUi.NewLabel(12, KlyMauiTheme.TextMuted);
         count.Text = texts.LineCount(DisplayCodeLines.CountLines(raw));
         count.VerticalOptions = LayoutOptions.Center;
-        var wrap = new DisplayTextAction(null, texts.WrapLines, _wrapLines ? KlyTheme.TextHighlighted : KlyTheme.TextMuted);
+        var wrap = new DisplayTextAction(null, texts.WrapLines, _wrapLines ? KlyMauiTheme.TextHighlighted : KlyMauiTheme.TextMuted);
         wrap.Label.FontAttributes = _wrapLines ? FontAttributes.Bold : FontAttributes.None;
         wrap.Clicked += (_, _) =>
         {
@@ -609,8 +609,8 @@ public class KlyFilePreviewProvider : ContentView
         var view = new DisplayCodeView();
         view.Set(tokens, lineNumbers: false, highlightLines: null, wrap: _wrapLines);
         var block = new Border { StrokeThickness = 0, Padding = new Thickness(16), Content = view };
-        block.SetRadius(KlyTheme.RadiusOf(1));
-        block.SetThemeColor(BackgroundColorProperty, KlyTheme.BackgroundMuted);
+        block.SetRadius(KlyMauiTheme.RadiusOf(1));
+        block.SetThemeColor(BackgroundColorProperty, KlyMauiTheme.BackgroundMuted);
         return new VerticalStackLayout { Spacing = 8, Children = { bar, block } };
     }
 
@@ -618,18 +618,18 @@ public class KlyFilePreviewProvider : ContentView
     {
         var texts = DisplayTexts.Current;
         var badge = new Border { StrokeThickness = 0, MinimumHeightRequest = 40, MinimumWidthRequest = 48, Padding = new Thickness(10, 0), HorizontalOptions = LayoutOptions.Center };
-        badge.SetRadius(KlyTheme.RadiusOf(1));
-        badge.SetThemeColor(BackgroundColorProperty, KlyTheme.BackgroundMuted);
-        var ext = DisplayUi.NewLabel(12, KlyTheme.TextHighlighted, FontAttributes.Bold, LineBreakMode.NoWrap);
+        badge.SetRadius(KlyMauiTheme.RadiusOf(1));
+        badge.SetThemeColor(BackgroundColorProperty, KlyMauiTheme.BackgroundMuted);
+        var ext = DisplayUi.NewLabel(12, KlyMauiTheme.TextHighlighted, FontAttributes.Bold, LineBreakMode.NoWrap);
         ext.Text = FilePreviewService.ExtensionLabel(name, file.Mime);
         ext.HorizontalOptions = LayoutOptions.Center;
         ext.VerticalOptions = LayoutOptions.Center;
         badge.Content = ext;
 
-        var title = DisplayUi.NewLabel(14, KlyTheme.TextHighlighted, FontAttributes.Bold);
+        var title = DisplayUi.NewLabel(14, KlyMauiTheme.TextHighlighted, FontAttributes.Bold);
         title.Text = texts.NoPreview;
         title.HorizontalTextAlignment = TextAlignment.Center;
-        var hint = DisplayUi.NewLabel(12, KlyTheme.TextMuted);
+        var hint = DisplayUi.NewLabel(12, KlyMauiTheme.TextMuted);
         hint.Text = texts.NoPreviewHint;
         hint.HorizontalTextAlignment = TextAlignment.Center;
         var button = new KlyButton { Text = opens ? texts.Open : texts.Download, Size = KlySize.Sm, HorizontalOptions = LayoutOptions.Center };
@@ -640,9 +640,9 @@ public class KlyFilePreviewProvider : ContentView
     private static Border Card(View content, double padding)
     {
         var card = new Border { StrokeThickness = 1, Padding = new Thickness(padding), Content = content, HorizontalOptions = LayoutOptions.Fill };
-        card.SetRadius(KlyTheme.RadiusOf(0.75));
-        card.SetStroke(KlyTheme.Border);
-        card.SetThemeColor(BackgroundColorProperty, KlyTheme.BackgroundElevated);
+        card.SetRadius(KlyMauiTheme.RadiusOf(0.75));
+        card.SetStroke(KlyMauiTheme.Border);
+        card.SetThemeColor(BackgroundColorProperty, KlyMauiTheme.BackgroundElevated);
         return card;
     }
 
